@@ -1,0 +1,4 @@
+interface:
+  display_name: "Contrastive Eval Authoring"
+  short_description: "Verify multilingual tutor evaluation cases"
+  default_prompt: "Use $contrastive-eval-authoring to research and draft a verified contrastive-linguistics eval batch."
