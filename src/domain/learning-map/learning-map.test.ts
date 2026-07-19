@@ -15,10 +15,8 @@ const profile: OnboardingInput = {
     { code: "lb", name: "Luxembourgish", level: "fluent" },
     { code: "pt", name: "Portuguese", level: "conversational" },
     { code: "it", name: "Italian", level: "conversational" },
-    { code: "ro", name: "Romanian", level: "new" },
   ],
   targetLanguage: { code: "ro", name: "Romanian", level: "new" },
-  explanationLanguageCode: "en",
   journeyGoal: "Converse naturally with Romanian friends and my girlfriend.",
 };
 
@@ -34,9 +32,17 @@ describe("LearningMap interface", () => {
     const second = await map.initialize({ ...profile, learnerId, journeyId });
 
     expect(first.cities).toHaveLength(6);
+    expect(first.explanationLanguageCode).toBe("fr");
     expect(first.cities.every((city) => city.discovery === "rumored" && city.familiarity === "unobserved")).toBe(true);
     expect(second).toEqual(first);
     expect(store.worlds.size).toBe(1);
+  });
+
+  it("lets the learner override the recommended explanation language", async () => {
+    const { map } = setup();
+    await map.initialize({ ...profile, learnerId, journeyId });
+    const updated = await map.setExplanationLanguage({ learnerId, languageCode: "de" });
+    expect(updated.explanationLanguageCode).toBe("de");
   });
 
   it("turns a meaningful first Encounter into discovery and familiarity evidence", async () => {

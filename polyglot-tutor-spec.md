@@ -21,7 +21,9 @@ The MVP serves the developer and 3–5 multilingual friends. Initial product sig
 
 ### Repertoire onboarding
 
-Collect the learner's languages, approximate ability in each, target language, preferred explanation language, and one first Journey. The target language belongs to the repertoire even when it is entirely new.
+Collect the learner's languages from a controlled language catalog, approximate ability in each, a separately selected target language, and one first Journey. The application merges the target into the internal repertoire even when it is entirely new; the learner should not have to model that distinction themselves.
+
+The tutor recommends an initial explanation language based on the repertoire, target, and likely leverage. This is a provisional preference rather than an onboarding question, and the learner may override it from their map.
 
 ### Routing Brief and Learning Map
 

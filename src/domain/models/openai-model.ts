@@ -36,6 +36,7 @@ export class OpenAiTutorModel implements TutorModelPort {
   async generateOverlay(input: OnboardingInput, world: WorldTopology, notes: VerifiedReferenceNote[]) {
     return this.parse("gpt-5.4-mini", learnerOverlaySchema, "learner_overlay", [
       "Create a provisional learner overlay for the supplied six-city world.",
+      "Choose one explanationLanguageCode from the learner repertoire. Prefer a language the learner knows well that offers useful leverage for the target; do not default to English merely because it is available.",
       "Include each city exactly once in a connected suggested route and initialize every place as rumored/unobserved.",
       "Personalized anchor choices are hypotheses, not facts. Use tentative or likely confidence only.",
       "Never invent reference note IDs. Keep referenceNoteIds empty; supplied notes are context only.",

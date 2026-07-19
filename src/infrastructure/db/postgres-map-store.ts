@@ -19,6 +19,13 @@ export class PostgresMapStore implements MapStore {
     return row?.profile ?? null;
   }
 
+  async saveExplanationLanguage(learnerId: string, code: string) {
+    const profile = await this.getProfile(learnerId);
+    if (!profile) return;
+    await this.db.update(learners).set({ profile: { ...profile, explanationLanguageCode: code }, updatedAt: new Date() })
+      .where(eq(learners.id, learnerId));
+  }
+
   async getWorld(targetLanguageCode: string) {
     const [row] = await this.db.select({ topology: languageWorlds.topology }).from(languageWorlds).where(eq(languageWorlds.targetLanguageCode, targetLanguageCode)).limit(1);
     return row?.topology ?? null;

@@ -9,6 +9,7 @@ import {
   type Encounter,
   type EncounterResult,
   type LearningEvidence,
+  type LearnerProfile,
   type MapUpdate,
   type MapView,
   type OnboardingInput,
@@ -22,6 +23,7 @@ export class InvalidMapTransitionError extends LearningMapError {}
 export interface LearningMap {
   initialize(input: OnboardingInput & { learnerId: string; journeyId?: string }): Promise<MapView>;
   getView(input: { learnerId: string; journeyId?: string }): Promise<MapView>;
+  setExplanationLanguage(input: { learnerId: string; languageCode: string }): Promise<MapView>;
   prepareEncounter(input: { learnerId: string; journeyId?: string; cityKey: string }): Promise<{ encounter: Encounter; context: TeachingContext }>;
   respondToEncounter(input: { learnerId: string; encounterId: string; learnerResponse: string; evidenceId?: string }): Promise<EncounterResult>;
   recordEvidence(input: LearningEvidence): Promise<MapUpdate>;
@@ -31,13 +33,19 @@ export class LearningMapModule implements LearningMap {
   constructor(private readonly store: MapStore, private readonly model: TutorModelPort) {}
 
   async initialize(raw: OnboardingInput & { learnerId: string; journeyId?: string }): Promise<MapView> {
-    const input = onboardingSchema.parse(raw);
+    const parsed = onboardingSchema.parse(raw);
+    const input: OnboardingInput = {
+      ...parsed,
+      repertoire: [
+        ...parsed.repertoire.filter((language) => language.code.toLowerCase() !== parsed.targetLanguage.code.toLowerCase()),
+        parsed.targetLanguage,
+      ],
+    };
     const existing = await this.store.getProfile(raw.learnerId);
-    const unchanged = existing && JSON.stringify({
+    const unchanged = existing?.explanationLanguageCode && JSON.stringify({
       learnerName: existing.learnerName,
       repertoire: existing.repertoire,
       targetLanguage: existing.targetLanguage,
-      explanationLanguageCode: existing.explanationLanguageCode,
       journeyGoal: existing.journeyGoal,
     }) === JSON.stringify(input);
     if (unchanged) return this.getView({ learnerId: raw.learnerId, journeyId: existing.journeyId });
@@ -57,6 +65,9 @@ export class LearningMapModule implements LearningMap {
     const languageCodes = [...new Set([...input.repertoire.map((language) => language.code), input.targetLanguage.code])];
     const notes = await this.store.getReferenceNotes(languageCodes, "*");
     const overlay = learnerOverlaySchema.parse(await this.model.generateOverlay(input, world, notes));
+    if (!input.repertoire.some((language) => language.code === overlay.explanationLanguageCode && language.level !== "new")) {
+      throw new InvalidMapTransitionError("Generated explanation language must be one the learner already knows.");
+    }
     if (continuingJourney) {
       const previous = await this.store.getOverlay(raw.learnerId, journeyId);
       if (previous) {
@@ -66,14 +77,29 @@ export class LearningMapModule implements LearningMap {
     }
     this.validateOverlay(world, overlay);
 
-    await this.store.saveProfile({ ...input, learnerId: raw.learnerId, journeyId });
+    const profile: LearnerProfile = { ...input, learnerId: raw.learnerId, journeyId, explanationLanguageCode: overlay.explanationLanguageCode };
+    await this.store.saveProfile(profile);
     await this.store.saveOverlay(raw.learnerId, journeyId, input.targetLanguage.code, overlay);
-    return this.project({ ...input, learnerId: raw.learnerId, journeyId }, world, overlay);
+    return this.project(profile, world, overlay);
   }
 
   async getView(input: { learnerId: string; journeyId?: string }): Promise<MapView> {
     const state = await this.loadState(input.learnerId, input.journeyId);
     return this.project(state.profile, state.world, state.overlay);
+  }
+
+  async setExplanationLanguage(input: { learnerId: string; languageCode: string }): Promise<MapView> {
+    const profile = await this.store.getProfile(input.learnerId);
+    if (!profile) throw new MapNotFoundError("Complete onboarding before choosing an explanation language.");
+    const language = profile.repertoire.find((candidate) => candidate.code === input.languageCode && candidate.level !== "new");
+    if (!language) throw new InvalidMapTransitionError("Choose an explanation language you already know.");
+    await this.store.saveExplanationLanguage(input.learnerId, language.code);
+    const overlay = await this.store.getOverlay(input.learnerId, profile.journeyId);
+    if (overlay) {
+      overlay.explanationLanguageCode = language.code;
+      await this.store.saveOverlay(input.learnerId, profile.journeyId, profile.targetLanguage.code, overlay);
+    }
+    return this.getView({ learnerId: input.learnerId, journeyId: profile.journeyId });
   }
 
   async prepareEncounter(input: { learnerId: string; journeyId?: string; cityKey: string }) {
@@ -178,12 +204,14 @@ export class LearningMapModule implements LearningMap {
     return { profile: { ...profile, journeyId: activeJourney }, world, overlay };
   }
 
-  private project(profile: OnboardingInput & { learnerId: string; journeyId: string }, world: import("./types").WorldTopology, overlay: import("./types").LearnerOverlay): MapView {
+  private project(profile: LearnerProfile, world: import("./types").WorldTopology, overlay: import("./types").LearnerOverlay): MapView {
     return {
       learnerId: profile.learnerId,
       journeyId: profile.journeyId,
       journeyGoal: profile.journeyGoal,
       targetLanguage: world.targetLanguage,
+      explanationLanguageCode: profile.explanationLanguageCode,
+      repertoire: profile.repertoire,
       route: overlay.route,
       revision: overlay.revision,
       connections: world.connections,

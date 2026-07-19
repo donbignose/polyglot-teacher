@@ -18,15 +18,7 @@ export const onboardingSchema = z.object({
     }
   }),
   targetLanguage: repertoireLanguageSchema,
-  explanationLanguageCode: z.string().min(2).max(12),
   journeyGoal: z.string().trim().min(12).max(500),
-}).superRefine((value, context) => {
-  if (!value.repertoire.some((language) => language.code.toLowerCase() === value.targetLanguage.code.toLowerCase())) {
-    context.addIssue({ code: "custom", path: ["targetLanguage"], message: "The target language must be part of the repertoire." });
-  }
-  if (!value.repertoire.some((language) => language.code === value.explanationLanguageCode)) {
-    context.addIssue({ code: "custom", path: ["explanationLanguageCode"], message: "Choose an explanation language from the repertoire." });
-  }
 });
 
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
@@ -66,6 +58,7 @@ export const mapHypothesisSchema = z.object({
 });
 
 export const learnerOverlaySchema = z.object({
+  explanationLanguageCode: z.string().min(2).max(12),
   route: z.array(z.string()).length(6),
   placeStates: z.record(z.string(), z.object({
     discovery: discoverySchema,
@@ -76,13 +69,15 @@ export const learnerOverlaySchema = z.object({
 });
 export type LearnerOverlay = z.infer<typeof learnerOverlaySchema>;
 
-export type LearnerProfile = OnboardingInput & { learnerId: string; journeyId: string };
+export type LearnerProfile = OnboardingInput & { learnerId: string; journeyId: string; explanationLanguageCode: string };
 
 export type MapView = {
   learnerId: string;
   journeyId: string;
   journeyGoal: string;
   targetLanguage: { code: string; name: string };
+  explanationLanguageCode: string;
+  repertoire: OnboardingInput["repertoire"];
   cities: Array<z.infer<typeof citySchema> & {
     discovery: z.infer<typeof discoverySchema>;
     familiarity: z.infer<typeof familiaritySchema>;
@@ -97,7 +92,7 @@ export type TeachingContext = {
   learnerId: string;
   journeyId: string;
   city: z.infer<typeof citySchema>;
-  profile: OnboardingInput;
+  profile: LearnerProfile;
   hypotheses: Array<z.infer<typeof mapHypothesisSchema>>;
   verifiedNotes: VerifiedReferenceNote[];
 };

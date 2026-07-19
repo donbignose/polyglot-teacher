@@ -33,13 +33,18 @@ export class DeterministicTutorModel implements TutorModelPort {
 
   async generateOverlay(input: OnboardingInput, world: WorldTopology): Promise<LearnerOverlay> {
     const romanceAnchor = input.repertoire.find((language) => ["fr", "it", "pt", "es"].includes(language.code));
+    const explanationLanguage = romanceAnchor
+      ?? input.repertoire.find((language) => language.code !== input.targetLanguage.code && ["native", "fluent"].includes(language.level))
+      ?? input.repertoire.find((language) => language.code !== input.targetLanguage.code)
+      ?? input.targetLanguage;
     return {
+      explanationLanguageCode: explanationLanguage.code,
       route: world.cities.map((city) => city.key),
       placeStates: Object.fromEntries(world.cities.map((city) => [city.key, { discovery: "rumored", familiarity: "unobserved" }])),
       hypotheses: world.cities.slice(0, 3).map((city, index) => ({
         id: randomUUID(),
         cityKey: city.key,
-        anchorLanguageCode: romanceAnchor?.code ?? input.explanationLanguageCode,
+        anchorLanguageCode: romanceAnchor?.code ?? explanationLanguage.code,
         facet: (["vocabulary", "grammar", "pragmatics"] as const)[index],
         summary: romanceAnchor
           ? `${romanceAnchor.name} may offer a useful first route here; the tutor will test that with you.`

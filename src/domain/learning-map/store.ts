@@ -10,6 +10,7 @@ import type {
 export interface MapStore {
   saveProfile(profile: LearnerProfile): Promise<void>;
   getProfile(learnerId: string): Promise<LearnerProfile | null>;
+  saveExplanationLanguage(learnerId: string, code: string): Promise<void>;
   getWorld(targetLanguageCode: string): Promise<WorldTopology | null>;
   saveWorld(world: WorldTopology): Promise<void>;
   getOverlay(learnerId: string, journeyId: string): Promise<LearnerOverlay | null>;
@@ -32,6 +33,10 @@ export class InMemoryMapStore implements MapStore {
 
   async saveProfile(profile: LearnerProfile) { this.profiles.set(profile.learnerId, structuredClone(profile)); }
   async getProfile(learnerId: string) { return structuredClone(this.profiles.get(learnerId) ?? null); }
+  async saveExplanationLanguage(learnerId: string, code: string) {
+    const profile = this.profiles.get(learnerId);
+    if (profile) this.profiles.set(learnerId, { ...profile, explanationLanguageCode: code });
+  }
   async getWorld(code: string) { return structuredClone(this.worlds.get(code) ?? null); }
   async saveWorld(world: WorldTopology) { this.worlds.set(world.targetLanguage.code, structuredClone(world)); }
   async getOverlay(learnerId: string, journeyId: string) { return structuredClone(this.overlays.get(`${learnerId}:${journeyId}`) ?? null); }

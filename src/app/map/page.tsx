@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createLearningMap, localLearnerId } from "@/infrastructure/application";
+import { ExplanationLanguageControl } from "./explanation-language-control";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,7 @@ export default async function MapPage() {
             <div className="rounded-xl bg-[#eadfbe70] p-3"><dt className="font-semibold">Rumored</dt><dd className="mt-1 text-[#63736e]">Visible, not yet encountered</dd></div>
             <div className="rounded-xl bg-[#8baa7230] p-3"><dt className="font-semibold">Discovered</dt><dd className="mt-1 text-[#63736e]">Meaningfully encountered</dd></div>
           </dl>
+          <ExplanationLanguageControl current={map.explanationLanguageCode} repertoire={map.repertoire} />
           {map.revision > 0 && <p className="mt-6 rounded-xl bg-[#f0b85b30] p-4 text-sm font-semibold">Map revision {map.revision}: a repertoire link was explicitly confirmed or rejected.</p>}
         </article>
 
