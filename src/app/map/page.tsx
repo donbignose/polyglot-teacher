@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createLearningMap, localLearnerId } from "@/infrastructure/application";
 import { ExplanationLanguageControl } from "./explanation-language-control";
+import { PostgresVisitStore } from "@/infrastructure/db/postgres-visit-store";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export default async function MapPage() {
     redirect("/onboarding");
   }
   const firstRumored = map.cities.find((city) => city.discovery === "rumored");
+  const activeVisit = await new PostgresVisitStore().getActive(localLearnerId());
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-5 py-10 lg:px-10 lg:py-16">
       <header className="flex flex-col justify-between gap-6 border-b border-[#17342e20] pb-9 sm:flex-row sm:items-end">
@@ -55,12 +57,14 @@ export default async function MapPage() {
                   <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#5c6d68]">{city.description}</p>
                   <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
                     <span className="rounded-full bg-[#17342e0c] px-2.5 py-1 capitalize">{city.discovery.replace("_", " ")}</span>
-                    <span className="rounded-full bg-[#17342e0c] px-2.5 py-1 capitalize">{city.familiarity}</span>
+                    <span className="rounded-full bg-[#17342e0c] px-2.5 py-1 capitalize">{city.stage.replaceAll("_", " ")}</span>
+                    {activeVisit?.cityKey === city.key && <span className="rounded-full bg-[#f0b85b40] px-2.5 py-1">Visit in progress</span>}
                   </div>
                   {city.hypotheses[0] && <p className="mt-3 border-l-2 border-[var(--sun)] pl-3 text-xs leading-5 text-[#66736f]">Hypothesis: {city.hypotheses[0].summary}</p>}
-                  {city.discovery !== "hidden" && <Link href={`/encounter/${encodeURIComponent(city.key)}`} className="no-print mt-4 inline-flex rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-semibold text-white">
-                    {discovered ? "Revisit" : active ? "Begin here" : "Enter city"}
+                  {city.discovery !== "hidden" && (!activeVisit || activeVisit.cityKey === city.key) && <Link href={`/visit/${encodeURIComponent(city.key)}`} className="no-print mt-4 inline-flex rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-semibold text-white">
+                    {activeVisit?.cityKey === city.key ? "Resume Visit" : discovered ? "Revisit" : active ? "Begin here" : "Enter city"}
                   </Link>}
+                  {activeVisit && activeVisit.cityKey !== city.key && <p className="mt-4 text-xs font-semibold text-[#8d402d]">Finish or abort your active Visit before entering.</p>}
                 </article>
               </li>;
             })}

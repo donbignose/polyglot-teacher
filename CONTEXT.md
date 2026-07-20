@@ -40,6 +40,26 @@ _Avoid_: Module, chapter
 A coherent language subject within a region that can be visited repeatedly at increasing depth and in connection with other places.
 _Avoid_: Lesson, level
 
+**City Visit**:
+A bounded, resumable tutoring session in one City that teaches and practises a fixed capability before a short validation interaction. A learner may have only one active City Visit; Detours remain part of that Visit.
+_Avoid_: Open chat, one-shot form, course lesson
+
+**Visit Plan**:
+The Guide's adaptive but objective-preserving plan for a City Visit, including repertoire connections, examples, supported practice, validation, and a repair ladder.
+_Avoid_: Script, fixed lesson content
+
+**Visit Phase**:
+The application-owned position in a City Visit's teaching arc: orienting, teaching, practising, validating, repairing when needed, or ready to close. The model may propose a transition but cannot enact one.
+_Avoid_: Chat mood, model-controlled state
+
+**Visit Outcome**:
+The conservative conclusion reached after validation: demonstrated, progressed, or left early. It describes the Visit, not permanent mastery of the City.
+_Avoid_: Pass/fail, grade
+
+**Detour**:
+A bounded prerequisite intervention inside the active City Visit, prompted by a gap encountered while pursuing the original objective. It returns to that objective rather than becoming another active Visit.
+_Avoid_: New course, abandoned objective
+
 **Discovery**:
 The learner's growing awareness of a place in the Language World, progressing from unknown or rumored to meaningfully encountered. Discovery does not imply mastery.
 _Avoid_: Unlock, completion
@@ -85,7 +105,7 @@ A short follow-up in which the learner notices, corrects, and immediately reuses
 _Avoid_: Penalty exercise, repeated lesson
 
 **Encounter**:
-A compact learning interaction within a quest, such as an explanation, learner attempt, correction, or retry.
+A compact interaction within a City Visit or Quest, such as an explanation, learner attempt, correction, validation, or retry. Several Encounters form a Visit; an Encounter is not the persisted session itself.
 _Avoid_: Lesson
 
 **Journey**:
@@ -123,6 +143,10 @@ _Avoid_: Source language, translation language
 **Repertoire Link**:
 An evidenced connection through which part of the learner's language repertoire helps or interferes with a target-language capability. A predicted connection remains provisional until learner feedback or observed learning supports it.
 _Avoid_: Assumed transfer, language similarity
+
+**Candidate Bridge**:
+A directly relevant comparison proposed to help the learner predict or remember a target-language form or meaning, or avoid a likely error, by connecting an exact target element to an exact repertoire element. A shared topic or communicative purpose alone is not a bridge. It may come from the tutor's multilingual knowledge and must remain provisional until linguistically verified; it becomes a learner-specific Repertoire Link only when evidence shows that it helped or interfered.
+_Avoid_: Language Fact, guaranteed cognate, proven transfer
 
 **Language Fact**:
 A verified claim about relationships, similarities, or differences between languages that holds independently of a particular learner.

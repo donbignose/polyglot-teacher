@@ -55,7 +55,7 @@ The overlay owns the learner's changing relationship with the shared world:
 
 Terrain is not a single City enum. Several repertoire languages may provide different leverage or interference in the same City.
 
-Use coarse internal familiarity bands such as `unobserved`, `encountered`, `emerging`, and `reliable`. Preserve the underlying evidence and do not present numerical mastery as objective truth.
+Track recognition, comprehension, supported production, independent production, and contextual variation separately. Each uses `unobserved`, `encountered`, `emerging`, and `reliable`; the UI projects these as qualitative City stages rather than numerical mastery.
 
 ### Journey Overlay
 
@@ -114,9 +114,9 @@ Distinguish:
 
 The tutor model may propose structured observations but must not rewrite the map. The map module validates observations, stores evidence, updates its derived projection conservatively, and decides whether accumulated evidence warrants a visible Map Revision.
 
-## Encounter Generation
+## City Visits and Encounter Generation
 
-A City is a teaching coordinate, not a lesson. Generate an Encounter from four inputs:
+A City is a teaching coordinate, not a lesson. A bounded City Visit uses several compact Encounters and is generated from four inputs:
 
 | Input | Question answered |
 |---|---|
@@ -125,7 +125,9 @@ A City is a teaching coordinate, not a lesson. Generate an Encounter from four i
 | Journey and Quest | Why does it matter now? |
 | Evidence and references | What is known, and with what confidence? |
 
-The resulting teaching context gives the tutor verified grounding, candidate Anchor Languages, confirmed hazards, provisional hypotheses, recent evidence, and the desired learner outcome. The LLM decides how to express the Encounter but does not own map state.
+The resulting teaching context first goes to a Lesson Architect. The Architect creates one compact Visit Plan: the objective, micro-pattern, Candidate Bridges, teaching progression, validation scenario, and repair ladder. The application persists that plan before learner-facing generation so retries can reuse it and future linguistic verification can enrich it outside the conversational critical path.
+
+A separate low-latency Tutor streams the opening from the Visit Plan and conducts subsequent Encounters. It may adapt support and propose Visit transitions, but it does not replace the plan's objective or rediscover the lesson from scratch on every turn. The application owns the objective, phase, turn budget, evidence acceptance, and map state.
 
 ## Map Module
 

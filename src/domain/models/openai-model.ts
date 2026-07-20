@@ -5,7 +5,10 @@ import { randomUUID } from "node:crypto";
 import type { TutorModelPort } from "./model-port";
 import {
   evidenceProposalSchema,
+  dimensionStateSchema,
+  discoverySchema,
   learnerOverlaySchema,
+  mapHypothesisSchema,
   worldTopologySchema,
   type OnboardingInput,
   type TeachingContext,
@@ -15,6 +18,14 @@ import {
 
 const encounterSchema = z.object({ prompt: z.string().min(20).max(800) });
 const responseSchema = z.object({ feedback: z.string().min(20).max(1000), evidence: evidenceProposalSchema });
+export const learnerOverlayGenerationSchema = learnerOverlaySchema.omit({ placeStates: true }).extend({
+  placeStates: z.array(z.object({
+    cityKey: z.string(),
+    discovery: discoverySchema,
+    dimensions: dimensionStateSchema,
+  })).length(6),
+  hypotheses: z.array(mapHypothesisSchema).max(18),
+});
 
 export class OpenAiTutorModel implements TutorModelPort {
   private readonly client: OpenAI;
@@ -34,7 +45,7 @@ export class OpenAiTutorModel implements TutorModelPort {
   }
 
   async generateOverlay(input: OnboardingInput, world: WorldTopology, notes: VerifiedReferenceNote[]) {
-    return this.parse("gpt-5.4-mini", learnerOverlaySchema, "learner_overlay", [
+    const generated = await this.parse("gpt-5.4-mini", learnerOverlayGenerationSchema, "learner_overlay", [
       "Create a provisional learner overlay for the supplied six-city world.",
       "Choose one explanationLanguageCode from the learner repertoire. Prefer a language the learner knows well that offers useful leverage for the target; do not default to English merely because it is available.",
       "Include each city exactly once in a connected suggested route and initialize every place as rumored/unobserved.",
@@ -44,6 +55,10 @@ export class OpenAiTutorModel implements TutorModelPort {
       `World: ${JSON.stringify(world)}`,
       `Verified notes: ${JSON.stringify(notes)}`,
     ].join("\n"));
+    return learnerOverlaySchema.parse({
+      ...generated,
+      placeStates: Object.fromEntries(generated.placeStates.map(({ cityKey, ...state }) => [cityKey, state])),
+    });
   }
 
   async generateEncounter(context: TeachingContext) {
@@ -106,7 +121,7 @@ export type GenerationRun = {
   promptVersion: string;
   schemaVersion: string;
   latencyMs: number;
-  status: "succeeded" | "failed";
+  status: "succeeded" | "failed" | "cancelled";
   inputTokens: number | null;
   outputTokens: number | null;
   error: string | null;

@@ -1,0 +1,18 @@
+id: rofr-cg-0001
+layer: 3
+category: cognate
+languages: [ro, fr]
+verification_status: verified
+native_review: pending
+input: >
+  A French-speaking learner notices Romanian “familie” and French “famille”.
+  Is this a safe connection to use while discussing friends and family?
+reference: >
+  Yes, as a lexical bridge: both words have the central meaning “family” and
+  derive from Latin familia. The tutor may use the connection while avoiding
+  any claim that spelling or pronunciation is identical. Sources: DEX 2009 via
+  dexonline, “familie”, https://dexonline.ro/definitie/familie; Académie
+  française 9e édition via CNRTL, “famille”,
+  https://www.cnrtl.fr/definition/academie9/famille. Accessed 2026-07-20.
+holdout: false
+

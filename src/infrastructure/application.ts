@@ -3,6 +3,10 @@ import { DeterministicTutorModel } from "@/domain/models/fake-model";
 import { OpenAiTutorModel } from "@/domain/models/openai-model";
 import { PostgresMapStore } from "@/infrastructure/db/postgres-map-store";
 import { PostgresGenerationRecorder } from "@/infrastructure/db/generation-recorder";
+import { CityVisitModule } from "@/domain/city-visit/city-visit";
+import { DeterministicVisitModel } from "@/domain/city-visit/testing-model";
+import { OpenAiVisitModel } from "@/domain/models/openai-visit-model";
+import { PostgresVisitStore } from "@/infrastructure/db/postgres-visit-store";
 
 export function createLearningMap() {
   const store = new PostgresMapStore();
@@ -12,6 +16,18 @@ export function createLearningMap() {
   }
   const model = useOpenAi ? new OpenAiTutorModel(process.env.OPENAI_API_KEY!, new PostgresGenerationRecorder()) : new DeterministicTutorModel();
   return new LearningMapModule(store, model);
+}
+
+export function createCityVisits() {
+  const map = createLearningMap();
+  const useOpenAi = process.env.POLYGLOT_MODEL_MODE === "openai";
+  const recorder = new PostgresGenerationRecorder();
+  const model = useOpenAi ? new OpenAiVisitModel(process.env.OPENAI_API_KEY!, recorder) : new DeterministicVisitModel();
+  return new CityVisitModule({
+    store: new PostgresVisitStore(), model,
+    loadContext: (input) => map.prepareVisitContext(input),
+    acceptEvidence: (input) => map.recordVisitEvidence(input),
+  });
 }
 
 export function localLearnerId() {

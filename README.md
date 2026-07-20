@@ -15,6 +15,8 @@ pnpm dev
 
 Open `http://localhost:3000`. The default `POLYGLOT_MODEL_MODE=fake` uses a deterministic adapter that intentionally makes no linguistic claims. To exercise live generation, set `POLYGLOT_MODEL_MODE=openai` and provide `OPENAI_API_KEY`.
 
+Entering a City now begins one resumable, bounded City Visit. The Guide streams an adaptive lesson, supported practice, and a short validation interaction; durable evidence reaches the Learning Map only when the learner selects **Finish Visit**.
+
 ## Verification
 
 ```bash

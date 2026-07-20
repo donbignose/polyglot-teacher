@@ -1,6 +1,6 @@
-import { EncounterClient } from "./encounter-client";
+import { redirect } from "next/navigation";
 
-export default async function EncounterPage({ params }: { params: Promise<{ cityKey: string }> }) {
+export default async function LegacyEncounterPage({ params }: { params: Promise<{ cityKey: string }> }) {
   const { cityKey } = await params;
-  return <EncounterClient cityKey={decodeURIComponent(cityKey)} />;
+  redirect(`/visit/${encodeURIComponent(decodeURIComponent(cityKey))}`);
 }

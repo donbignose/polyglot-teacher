@@ -33,7 +33,7 @@ describe("LearningMap interface", () => {
 
     expect(first.cities).toHaveLength(6);
     expect(first.explanationLanguageCode).toBe("fr");
-    expect(first.cities.every((city) => city.discovery === "rumored" && city.familiarity === "unobserved")).toBe(true);
+    expect(first.cities.every((city) => city.discovery === "rumored" && city.stage === "finding_your_bearings")).toBe(true);
     expect(second).toEqual(first);
     expect(store.worlds.size).toBe(1);
   });
@@ -45,21 +45,17 @@ describe("LearningMap interface", () => {
     expect(updated.explanationLanguageCode).toBe("de");
   });
 
-  it("turns a meaningful first Encounter into discovery and familiarity evidence", async () => {
+  it("turns accepted Visit evidence into discovery and dimensional familiarity", async () => {
     const { map, store } = setup();
     const view = await map.initialize({ ...profile, learnerId, journeyId });
-    const { encounter } = await map.prepareEncounter({ learnerId, journeyId, cityKey: view.cities[0].key });
-    const result = await map.respondToEncounter({
-      learnerId,
-      encounterId: encounter.id,
-      learnerResponse: "I would like a model, but I can try a greeting.",
-      evidenceId: "00000000-0000-4000-8000-000000000003",
+    await map.recordVisitEvidence({
+      learnerId, journeyId, visitId: "00000000-0000-4000-8000-000000000003", cityKey: view.cities[0].key,
+      evidence: [{ dimension: "supported_production", band: "encountered", observation: "The learner adapted a greeting model.", support: "light", hypothesisId: null, learnerRelation: "unknown", referenceNoteIds: [] }],
     });
 
-    expect(result.mapUpdate).toMatchObject({ discovery: "discovered", familiarity: "encountered", visibleRevision: false });
     expect(store.evidence.size).toBe(1);
     const updated = await map.getView({ learnerId, journeyId });
-    expect(updated.cities[0]).toMatchObject({ discovery: "discovered", familiarity: "encountered" });
+    expect(updated.cities[0]).toMatchObject({ discovery: "discovered", dimensions: { supported_production: "encountered" } });
   });
 
   it("regenerates route hypotheses after a repertoire edit without erasing City familiarity", async () => {
@@ -67,9 +63,9 @@ describe("LearningMap interface", () => {
     const initial = await map.initialize({ ...profile, learnerId, journeyId });
     await map.recordEvidence({
       id: "00000000-0000-4000-8000-000000000008", learnerId, journeyId,
-      encounterId: "00000000-0000-4000-8000-000000000009", cityKey: initial.cities[0].key,
-      learnerResponse: "attempt", outcome: "partial", observation: "A meaningful first attempt.",
-      hypothesisId: null, learnerRelation: "unknown",
+      visitId: "00000000-0000-4000-8000-000000000009", cityKey: initial.cities[0].key,
+      dimension: "supported_production", band: "encountered", observation: "A meaningful first attempt.", support: "light",
+      hypothesisId: null, learnerRelation: "unknown", referenceNoteIds: [],
     });
     const edited = await map.initialize({
       ...profile,
@@ -77,7 +73,7 @@ describe("LearningMap interface", () => {
       journeyId,
       repertoire: profile.repertoire.map((language) => language.code === "it" ? { ...language, level: "fluent" as const } : language),
     });
-    expect(edited.cities[0]).toMatchObject({ discovery: "discovered", familiarity: "encountered" });
+    expect(edited.cities[0]).toMatchObject({ discovery: "discovered", dimensions: { supported_production: "encountered" } });
   });
 
   it("makes duplicate evidence idempotent", async () => {
@@ -85,9 +81,9 @@ describe("LearningMap interface", () => {
     const view = await map.initialize({ ...profile, learnerId, journeyId });
     const evidence = {
       id: "00000000-0000-4000-8000-000000000004",
-      learnerId, journeyId, encounterId: "00000000-0000-4000-8000-000000000005",
-      cityKey: view.cities[0].key, learnerResponse: "attempt", outcome: "partial" as const,
-      observation: "A first partial attempt.", hypothesisId: null, learnerRelation: "unknown" as const,
+      learnerId, journeyId, visitId: "00000000-0000-4000-8000-000000000005",
+      cityKey: view.cities[0].key, dimension: "supported_production" as const, band: "encountered" as const,
+      observation: "A first partial attempt.", support: "light" as const, hypothesisId: null, learnerRelation: "unknown" as const, referenceNoteIds: [],
     };
     await map.recordEvidence(evidence);
     await map.recordEvidence(evidence);
@@ -99,9 +95,9 @@ describe("LearningMap interface", () => {
     const view = await map.initialize({ ...profile, learnerId, journeyId });
     await expect(map.recordEvidence({
       id: "00000000-0000-4000-8000-000000000006", learnerId, journeyId,
-      encounterId: "00000000-0000-4000-8000-000000000007", cityKey: view.cities[0].key,
-      learnerResponse: "French made that familiar", outcome: "correct_independent",
-      observation: "Learner attributed familiarity to French.", hypothesisId: "missing", learnerRelation: "confirmed",
+      visitId: "00000000-0000-4000-8000-000000000007", cityKey: view.cities[0].key,
+      dimension: "independent_production", band: "emerging", support: "none",
+      observation: "Learner attributed familiarity to French.", hypothesisId: "missing", learnerRelation: "confirmed", referenceNoteIds: [],
     })).rejects.toBeInstanceOf(InvalidMapTransitionError);
   });
 });

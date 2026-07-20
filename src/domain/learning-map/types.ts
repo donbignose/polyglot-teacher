@@ -46,6 +46,15 @@ export type WorldTopology = z.infer<typeof worldTopologySchema>;
 
 export const discoverySchema = z.enum(["hidden", "rumored", "discovered", "visited", "well_navigated"]);
 export const familiaritySchema = z.enum(["unobserved", "encountered", "emerging", "reliable"]);
+export const familiarityDimensionSchema = z.enum(["recognition", "comprehension", "supported_production", "independent_production", "contextual_variation"]);
+export const familiarityBandSchema = familiaritySchema;
+export const dimensionStateSchema = z.object({
+  recognition: familiarityBandSchema,
+  comprehension: familiarityBandSchema,
+  supported_production: familiarityBandSchema,
+  independent_production: familiarityBandSchema,
+  contextual_variation: familiarityBandSchema,
+});
 
 export const mapHypothesisSchema = z.object({
   id: z.string(),
@@ -56,13 +65,14 @@ export const mapHypothesisSchema = z.object({
   confidence: z.enum(["tentative", "likely", "supported", "rejected"]),
   referenceNoteIds: z.array(z.string()).default([]),
 });
+export type MapHypothesis = z.infer<typeof mapHypothesisSchema>;
 
 export const learnerOverlaySchema = z.object({
   explanationLanguageCode: z.string().min(2).max(12),
   route: z.array(z.string()).length(6),
   placeStates: z.record(z.string(), z.object({
     discovery: discoverySchema,
-    familiarity: familiaritySchema,
+    dimensions: dimensionStateSchema,
   })),
   hypotheses: z.array(mapHypothesisSchema).max(18),
   revision: z.number().int().nonnegative(),
@@ -80,7 +90,8 @@ export type MapView = {
   repertoire: OnboardingInput["repertoire"];
   cities: Array<z.infer<typeof citySchema> & {
     discovery: z.infer<typeof discoverySchema>;
-    familiarity: z.infer<typeof familiaritySchema>;
+    dimensions: Record<z.infer<typeof familiarityDimensionSchema>, z.infer<typeof familiarityBandSchema>>;
+    stage: "finding_your_bearings" | "getting_around" | "moving_freely";
     hypotheses: Array<z.infer<typeof mapHypothesisSchema>>;
   }>;
   connections: Array<z.infer<typeof connectionSchema>>;
@@ -100,9 +111,11 @@ export type TeachingContext = {
 export type VerifiedReferenceNote = {
   id: string;
   languages: string[];
+  category?: "false_friend" | "cognate" | "grammar_transfer" | "pronunciation_interference" | "repertoire_routing";
   claim: string;
   source: string;
   verificationStatus: "verified" | "needs_human";
+  nativeReview?: "confirmed" | "pending" | "n/a";
 };
 
 export const evidenceProposalSchema = z.object({
@@ -113,20 +126,27 @@ export const evidenceProposalSchema = z.object({
 });
 export type EvidenceProposal = z.infer<typeof evidenceProposalSchema>;
 
-export type LearningEvidence = EvidenceProposal & {
+export type LearningEvidence = {
   id: string;
   learnerId: string;
   journeyId: string;
-  encounterId: string;
+  visitId: string;
   cityKey: string;
-  learnerResponse: string;
+  dimension: z.infer<typeof familiarityDimensionSchema>;
+  band: z.infer<typeof familiarityBandSchema>;
+  observation: string;
+  support: "none" | "light" | "heavy";
+  hypothesisId: string | null;
+  learnerRelation: "confirmed" | "rejected" | "unknown";
+  referenceNoteIds: string[];
 };
 
 export type MapUpdate = {
   evidenceId: string;
   cityKey: string;
   discovery: z.infer<typeof discoverySchema>;
-  familiarity: z.infer<typeof familiaritySchema>;
+  dimensions: Record<z.infer<typeof familiarityDimensionSchema>, z.infer<typeof familiarityBandSchema>>;
+  stage: "finding_your_bearings" | "getting_around" | "moving_freely";
   visibleRevision: boolean;
   revision: number;
 };

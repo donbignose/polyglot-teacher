@@ -1,5 +1,7 @@
-import { integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import type { Encounter, LearnerOverlay, LearnerProfile, LearningEvidence, VerifiedReferenceNote, WorldTopology } from "@/domain/learning-map/types";
+import { sql } from "drizzle-orm";
+import { index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import type { LearnerOverlay, LearnerProfile, LearningEvidence, VerifiedReferenceNote, WorldTopology } from "@/domain/learning-map/types";
+import type { CityVisit, VisitMessage } from "@/domain/city-visit/types";
 
 export const learners = pgTable("learners", {
   id: uuid("id").primaryKey(),
@@ -22,27 +24,39 @@ export const learnerMaps = pgTable("learner_maps", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [{ pk: { columns: [table.learnerId, table.journeyId], isPrimaryKey: true } }]);
 
-export const encounters = pgTable("encounters", {
+export const cityVisits = pgTable("city_visits", {
   id: uuid("id").primaryKey(),
   learnerId: uuid("learner_id").notNull().references(() => learners.id, { onDelete: "cascade" }),
   journeyId: uuid("journey_id").notNull(),
-  encounter: jsonb("encounter").$type<Encounter>().notNull(),
-  teachingContext: jsonb("teaching_context").notNull(),
-  learnerResponse: text("learner_response"),
-  feedback: text("feedback"),
+  cityKey: text("city_key").notNull(),
+  status: text("status").notNull(),
+  generationId: uuid("generation_id"),
+  visit: jsonb("visit").$type<CityVisit>().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-  completedAt: timestamp("completed_at", { withTimezone: true }),
-});
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [uniqueIndex("one_active_city_visit_per_learner").on(table.learnerId).where(sql`${table.status} = 'active'`)]);
+
+export const visitMessages = pgTable("visit_messages", {
+  id: uuid("id").primaryKey(),
+  visitId: uuid("visit_id").notNull().references(() => cityVisits.id, { onDelete: "cascade" }),
+  sequence: integer("sequence").notNull(),
+  role: text("role").notNull(),
+  status: text("status").notNull(),
+  message: jsonb("message").$type<VisitMessage>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [uniqueIndex("visit_message_sequence_idx").on(table.visitId, table.sequence)]);
 
 export const learnerEvidence = pgTable("learner_evidence", {
   id: uuid("id").primaryKey(),
   learnerId: uuid("learner_id").notNull().references(() => learners.id, { onDelete: "cascade" }),
   journeyId: uuid("journey_id").notNull(),
-  encounterId: uuid("encounter_id").notNull().references(() => encounters.id),
+  visitId: uuid("visit_id").notNull().references(() => cityVisits.id, { onDelete: "cascade" }),
   cityKey: text("city_key").notNull(),
+  dimension: text("dimension").notNull(),
   evidence: jsonb("evidence").$type<LearningEvidence>().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-});
+}, (table) => [index("learner_evidence_learner_city_idx").on(table.learnerId, table.cityKey)]);
 
 export const referenceNotes = pgTable("reference_notes", {
   id: text("id").primaryKey(),

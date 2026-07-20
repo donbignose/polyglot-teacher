@@ -40,7 +40,10 @@ export class DeterministicTutorModel implements TutorModelPort {
     return {
       explanationLanguageCode: explanationLanguage.code,
       route: world.cities.map((city) => city.key),
-      placeStates: Object.fromEntries(world.cities.map((city) => [city.key, { discovery: "rumored", familiarity: "unobserved" }])),
+      placeStates: Object.fromEntries(world.cities.map((city) => [city.key, { discovery: "rumored", dimensions: {
+        recognition: "unobserved", comprehension: "unobserved", supported_production: "unobserved",
+        independent_production: "unobserved", contextual_variation: "unobserved",
+      } }])),
       hypotheses: world.cities.slice(0, 3).map((city, index) => ({
         id: randomUUID(),
         cityKey: city.key,

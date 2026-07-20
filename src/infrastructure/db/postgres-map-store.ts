@@ -1,8 +1,8 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, or, sql } from "drizzle-orm";
 import type { MapStore } from "@/domain/learning-map/store";
-import type { Encounter, LearnerOverlay, LearnerProfile, LearningEvidence, VerifiedReferenceNote, WorldTopology } from "@/domain/learning-map/types";
+import type { LearnerOverlay, LearnerProfile, LearningEvidence, VerifiedReferenceNote, WorldTopology } from "@/domain/learning-map/types";
 import { getDatabase } from "./client";
-import { encounters, languageWorlds, learnerEvidence, learnerMaps, learners, referenceNotes } from "./schema";
+import { languageWorlds, learnerEvidence, learnerMaps, learners, referenceNotes } from "./schema";
 
 export class PostgresMapStore implements MapStore {
   private get db() { return getDatabase(); }
@@ -48,23 +48,6 @@ export class PostgresMapStore implements MapStore {
     });
   }
 
-  async saveEncounter(learnerId: string, journeyId: string, encounter: Encounter, teachingContext: unknown) {
-    await this.db.insert(encounters).values({ id: encounter.id, learnerId, journeyId, encounter, teachingContext });
-  }
-
-  async getEncounter(id: string) {
-    const [row] = await this.db.select({ encounter: encounters.encounter }).from(encounters).where(eq(encounters.id, id)).limit(1);
-    return row?.encounter ?? null;
-  }
-
-  async completeEncounter(id: string, learnerResponse: string, feedback: string) {
-    const [row] = await this.db.select({ encounter: encounters.encounter }).from(encounters).where(eq(encounters.id, id)).limit(1);
-    if (!row) return;
-    await this.db.update(encounters).set({
-      encounter: { ...row.encounter, status: "complete" }, learnerResponse, feedback, completedAt: new Date(),
-    }).where(eq(encounters.id, id));
-  }
-
   async hasEvidence(id: string) {
     const [row] = await this.db.select({ id: learnerEvidence.id }).from(learnerEvidence).where(eq(learnerEvidence.id, id)).limit(1);
     return Boolean(row);
@@ -75,15 +58,22 @@ export class PostgresMapStore implements MapStore {
       id: evidence.id,
       learnerId: evidence.learnerId,
       journeyId: evidence.journeyId,
-      encounterId: evidence.encounterId,
+      visitId: evidence.visitId,
       cityKey: evidence.cityKey,
+      dimension: evidence.dimension,
       evidence,
     }).onConflictDoNothing();
   }
 
+  async getEvidence(learnerId: string, cityKey: string) {
+    const rows = await this.db.select({ evidence: learnerEvidence.evidence }).from(learnerEvidence)
+      .where(and(eq(learnerEvidence.learnerId, learnerId), eq(learnerEvidence.cityKey, cityKey)));
+    return rows.map((row) => row.evidence);
+  }
+
   async getReferenceNotes(languageCodes: string[], cityKey: string) {
     const rows = await this.db.select({ note: referenceNotes.note }).from(referenceNotes)
-      .where(cityKey === "*" ? sql`true` : eq(referenceNotes.cityKey, cityKey));
+      .where(cityKey === "*" ? sql`true` : or(eq(referenceNotes.cityKey, cityKey), eq(referenceNotes.cityKey, "*")));
     return rows.map((row) => row.note).filter((note: VerifiedReferenceNote) =>
       note.verificationStatus === "verified" && note.languages.every((code) => languageCodes.includes(code)),
     );

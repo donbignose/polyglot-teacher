@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("onboarding creates a map and one Encounter changes it", async ({ page }) => {
+test("onboarding creates a map and a completed City Visit changes it", async ({ page }) => {
   await page.goto("/onboarding");
   await expect(page.getByTestId("onboarding-wizard")).toHaveAttribute("data-hydrated", "true");
   await page.getByLabel("Your name").fill("Leo");
@@ -27,10 +27,18 @@ test("onboarding creates a map and one Encounter changes it", async ({ page }) =
   await expect(page.getByRole("listitem")).toHaveCount(6);
   await expect(page.getByLabel("Guide explanation language")).toHaveValue("fr");
   await page.getByRole("link", { name: "Begin here" }).click();
-  await expect(page.getByText("A meaningful first passage")).toBeVisible();
-  await page.getByLabel("Your attempt").fill("I need a model, but I can try.");
-  await page.getByRole("button", { name: "Offer my attempt" }).click();
-  await expect(page.getByText(/recorded as Learner Evidence/)).toBeVisible();
-  await page.getByRole("link", { name: "See the changed map" }).click();
+  await expect(page.getByText("A connected lesson")).toBeVisible();
+  await expect(page.getByText(/which opening fits better/i)).toBeVisible();
+  await page.getByRole("button", { name: "Let me try" }).click();
+  await expect(page.getByText(/Model: Bună/)).toBeVisible();
+  await page.getByLabel("Message your Guide").fill("Bună, sunt Leo.");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(page.getByText(/try the short interaction independently/i)).toBeVisible();
+  await page.getByRole("button", { name: "Attempt challenge" }).click();
+  await expect(page.getByRole("button", { name: "Finish Visit" })).toBeVisible();
+  await page.getByRole("button", { name: "Finish Visit" }).click();
+  await expect(page.getByText("What changed")).toBeVisible();
+  await page.getByRole("link", { name: "Return to map" }).click();
   await expect(page.getByText("discovered", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("getting around", { exact: true }).first()).toBeVisible();
 });

@@ -35,13 +35,15 @@ The shared Language World owns stable capabilities and semantic topology. The le
 
 A City is a teaching coordinate that can host many Encounters at increasing depth. Encounters teach, elicit, repair, or confirm a small capability.
 
+A City Visit is the bounded, resumable session that composes those Encounters into an adaptive arc: orient, connect, model, practise, validate, optionally repair and retry once, then close. The application owns the phase and objective; the model proposes prose, provisional observations, and legal next steps.
+
 A Journey is a sustained real-world purpose. Quests are recognizable communicative pursuits within a Journey, culminating in an attemptable Quest Challenge. Quest preparation may recommend a route, but challenges are never locked behind completion gates.
 
 The Guide teaches and debriefs. During a challenge, an Interlocutor responds naturally and does not simultaneously coach or grade.
 
 ### Evidence and map change
 
-Tutor models may propose structured observations; only the Learning Map module validates and records state. Learner Evidence is append-only. A meaningful first Encounter can update discovery and familiarity immediately, while visible Map Revisions remain infrequent and require explicit learner feedback or repeated consistent evidence.
+Tutor models may propose structured observations during a Visit; only completion consolidation accepted by the Learning Map module becomes durable Learner Evidence. Familiarity is tracked across recognition, comprehension, supported production, independent production, and contextual variation. Visible Map Revisions remain infrequent and require explicit learner feedback or repeated consistent evidence.
 
 ## First vertical slice
 
@@ -50,8 +52,8 @@ The first usable slice is:
 1. Guided repertoire and Journey onboarding.
 2. A persisted six-City shared world and learner overlay.
 3. A shareable Routing Brief and connected City trail.
-4. One compact Guide Encounter.
-5. Append-only evidence that visibly changes discovery and familiarity.
+4. One streamed, bounded City Visit with connected teaching, practice, validation, optional repair, interruption, and resume.
+5. Finish-only evidence consolidation and a qualitative City update.
 
 It runs against local Supabase, supports one editable local learner without authentication, and uses deterministic model adapters by default. OpenAI can be enabled through environment configuration.
 
@@ -69,7 +71,7 @@ Initial OpenAI roles are `gpt-5.4-mini` for structured world/overlay generation,
 
 ## Linguistic truth and grounding
 
-Personalized routes and anchor choices may begin as clearly labeled Map Hypotheses. Concrete claims about false cognates, grammar, pronunciation, meaning, register, or etymology require verified reference notes before being presented as facts.
+Personalized routes and anchor choices may begin as clearly labeled Map Hypotheses. The model may teach ordinary target-language vocabulary, examples, and grammar. Contrastive claims, false cognates, etymology, pronunciation transfer, and repertoire-linked interference require verified reference notes before being presented as facts.
 
 Reference notes retain sources and verification status. New active language combinations receive a small verified eval batch authored through the contrastive-eval workflow. Retrieval begins with deterministic metadata lookup; vector retrieval and open-web search are not part of the first slice.
 
@@ -90,7 +92,7 @@ Voice is deferred until the text Encounter and Quest loops are reliable. The fir
 ## Explicit non-goals for the first slice
 
 - Authentication, payments, social features, or multiple learners.
-- Full Quest Challenges or a general-purpose chat loop.
+- Full Quest Challenges, visible cross-City Detours, or a general-purpose chat loop.
 - Voice, pronunciation scoring, or audio retention.
 - Pan/zoom game-map navigation.
 - Vector databases, agent frameworks, queues, or admin panels.

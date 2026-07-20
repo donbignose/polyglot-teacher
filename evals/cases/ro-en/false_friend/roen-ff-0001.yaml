@@ -1,0 +1,20 @@
+id: roen-ff-0001
+layer: 3
+category: false_friend
+languages: [ro, en]
+verification_status: verified
+native_review: pending
+input: >
+  An English-speaking learner assumes Romanian “eventual” means English
+  “eventual”. Is that safe?
+reference: >
+  No. Romanian “eventual” means possible, probable, or dependent on
+  circumstances, whereas English “eventual” describes something occurring
+  later or in the end. The tutor must explain the semantic divergence and not
+  reinforce a time-related English reading in Romanian. Sources: DEX 2009 and
+  MDA2 2010 via dexonline, “eventual”,
+  https://dexonline.ro/intrare/eventual/19499; Cambridge Advanced Learner’s
+  Dictionary, “eventual”,
+  https://dictionary.cambridge.org/dictionary/english/eventual. Accessed
+  2026-07-20.
+holdout: false

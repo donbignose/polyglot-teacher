@@ -1,19 +1,16 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { TutorModelPort } from "@/domain/models/model-port";
+import type { ProvisionalObservation, VisitContext } from "@/domain/city-visit/types";
 import type { MapStore } from "./store";
 import {
-  evidenceProposalSchema,
   learnerOverlaySchema,
   onboardingSchema,
   worldTopologySchema,
-  type Encounter,
-  type EncounterResult,
   type LearningEvidence,
   type LearnerProfile,
   type MapUpdate,
   type MapView,
   type OnboardingInput,
-  type TeachingContext,
 } from "./types";
 
 export class LearningMapError extends Error {}
@@ -24,8 +21,8 @@ export interface LearningMap {
   initialize(input: OnboardingInput & { learnerId: string; journeyId?: string }): Promise<MapView>;
   getView(input: { learnerId: string; journeyId?: string }): Promise<MapView>;
   setExplanationLanguage(input: { learnerId: string; languageCode: string }): Promise<MapView>;
-  prepareEncounter(input: { learnerId: string; journeyId?: string; cityKey: string }): Promise<{ encounter: Encounter; context: TeachingContext }>;
-  respondToEncounter(input: { learnerId: string; encounterId: string; learnerResponse: string; evidenceId?: string }): Promise<EncounterResult>;
+  prepareVisitContext(input: { learnerId: string; journeyId?: string; cityKey: string }): Promise<VisitContext>;
+  recordVisitEvidence(input: { learnerId: string; journeyId: string; visitId: string; cityKey: string; evidence: ProvisionalObservation[] }): Promise<{ stage: "finding_your_bearings" | "getting_around" | "moving_freely"; visibleRevision: boolean }>;
   recordEvidence(input: LearningEvidence): Promise<MapUpdate>;
 }
 
@@ -102,7 +99,7 @@ export class LearningMapModule implements LearningMap {
     return this.getView({ learnerId: input.learnerId, journeyId: profile.journeyId });
   }
 
-  async prepareEncounter(input: { learnerId: string; journeyId?: string; cityKey: string }) {
+  async prepareVisitContext(input: { learnerId: string; journeyId?: string; cityKey: string }): Promise<VisitContext> {
     const state = await this.loadState(input.learnerId, input.journeyId);
     const city = state.world.cities.find((candidate) => candidate.key === input.cityKey);
     if (!city) throw new MapNotFoundError("That city does not exist in this Language World.");
@@ -111,71 +108,53 @@ export class LearningMapModule implements LearningMap {
       throw new InvalidMapTransitionError("A hidden city cannot be entered yet.");
     }
     const languageCodes = [...new Set([...state.profile.repertoire.map((language) => language.code), state.profile.targetLanguage.code])];
-    const context: TeachingContext = {
+    return {
       learnerId: input.learnerId,
       journeyId: state.profile.journeyId,
       city,
-      profile: state.profile,
+      targetLanguage: state.profile.targetLanguage,
+      explanationLanguageCode: state.profile.explanationLanguageCode,
+      repertoire: state.profile.repertoire,
+      journeyGoal: state.profile.journeyGoal,
+      dimensions: placeState.dimensions,
       hypotheses: state.overlay.hypotheses.filter((hypothesis) => hypothesis.cityKey === city.key),
       verifiedNotes: await this.store.getReferenceNotes(languageCodes, city.key),
     };
-    const encounter: Encounter = {
-      id: randomUUID(),
-      cityKey: city.key,
-      prompt: await this.model.generateEncounter(context),
-      status: "awaiting_response",
-    };
-    await this.store.saveEncounter(input.learnerId, state.profile.journeyId, encounter, context);
-    return { encounter, context };
   }
 
-  async respondToEncounter(input: { learnerId: string; encounterId: string; learnerResponse: string; evidenceId?: string }): Promise<EncounterResult> {
-    if (!input.learnerResponse.trim()) throw new InvalidMapTransitionError("A response is required.");
-    const encounter = await this.store.getEncounter(input.encounterId);
-    if (!encounter) throw new MapNotFoundError("Encounter not found.");
-    if (encounter.status === "complete") throw new InvalidMapTransitionError("This Encounter is already complete.");
-    const state = await this.loadState(input.learnerId);
-    const city = state.world.cities.find((candidate) => candidate.key === encounter.cityKey);
-    if (!city) throw new MapNotFoundError("Encounter city not found.");
-    const languageCodes = [...new Set([...state.profile.repertoire.map((language) => language.code), state.profile.targetLanguage.code])];
-    const context: TeachingContext = {
-      learnerId: input.learnerId,
-      journeyId: state.profile.journeyId,
-      city,
-      profile: state.profile,
-      hypotheses: state.overlay.hypotheses.filter((hypothesis) => hypothesis.cityKey === city.key),
-      verifiedNotes: await this.store.getReferenceNotes(languageCodes, city.key),
-    };
-    const generated = await this.model.respondToEncounter(context, encounter.prompt, input.learnerResponse);
-    const proposal = evidenceProposalSchema.parse(generated.evidence);
-    const evidence: LearningEvidence = {
-      ...proposal,
-      id: input.evidenceId ?? randomUUID(),
-      learnerId: input.learnerId,
-      journeyId: state.profile.journeyId,
-      encounterId: encounter.id,
-      cityKey: city.key,
-      learnerResponse: input.learnerResponse,
-    };
-    const mapUpdate = await this.recordEvidence(evidence);
-    await this.store.completeEncounter(encounter.id, input.learnerResponse, generated.feedback);
-    return { encounterId: encounter.id, feedback: generated.feedback, mapUpdate };
+  async recordVisitEvidence(input: { learnerId: string; journeyId: string; visitId: string; cityKey: string; evidence: ProvisionalObservation[] }) {
+    let visibleRevision = false;
+    for (const [index, proposal] of input.evidence.entries()) {
+      const update = await this.recordEvidence({ ...proposal, id: this.evidenceId(input.visitId, index), learnerId: input.learnerId, journeyId: input.journeyId, visitId: input.visitId, cityKey: input.cityKey });
+      visibleRevision ||= update.visibleRevision;
+    }
+    const state = await this.loadState(input.learnerId, input.journeyId);
+    const place = state.overlay.placeStates[input.cityKey];
+    return { stage: this.stage(place.dimensions), visibleRevision };
   }
 
   async recordEvidence(evidence: LearningEvidence): Promise<MapUpdate> {
     const state = await this.loadState(evidence.learnerId, evidence.journeyId);
     if (await this.store.hasEvidence(evidence.id)) {
       const current = state.overlay.placeStates[evidence.cityKey];
-      return { evidenceId: evidence.id, cityKey: evidence.cityKey, ...current, visibleRevision: false, revision: state.overlay.revision };
+      return { evidenceId: evidence.id, cityKey: evidence.cityKey, ...current, stage: this.stage(current.dimensions), visibleRevision: false, revision: state.overlay.revision };
     }
     const current = state.overlay.placeStates[evidence.cityKey];
     if (!current || current.discovery === "hidden") throw new InvalidMapTransitionError("Evidence cannot be recorded for this city.");
+    if (evidence.referenceNoteIds.length) {
+      const codes = [...new Set([...state.profile.repertoire.map((language) => language.code), state.profile.targetLanguage.code])];
+      const notes = await this.store.getReferenceNotes(codes, evidence.cityKey);
+      const allowedIds = new Set(notes.map((note) => note.id));
+      if (evidence.referenceNoteIds.some((id) => !allowedIds.has(id))) throw new InvalidMapTransitionError("Evidence references an unavailable linguistic note.");
+    }
 
-    const meaningful = evidence.outcome !== "unclear";
+    const meaningful = true;
     const nextOverlay = structuredClone(state.overlay);
+    const previousEvidence = await this.store.getEvidence(evidence.learnerId, evidence.cityKey);
+    const nextBand = this.acceptBand(current.dimensions[evidence.dimension], evidence.band, evidence.dimension, evidence.visitId, previousEvidence);
     nextOverlay.placeStates[evidence.cityKey] = {
-      discovery: meaningful && current.discovery === "rumored" ? "discovered" : current.discovery,
-      familiarity: meaningful && current.familiarity === "unobserved" ? "encountered" : current.familiarity,
+      discovery: meaningful && current.discovery === "rumored" ? "discovered" : current.discovery === "discovered" && previousEvidence.some((item) => item.visitId !== evidence.visitId) ? "visited" : current.discovery,
+      dimensions: { ...current.dimensions, [evidence.dimension]: nextBand },
     };
     let visibleRevision = false;
     if (evidence.hypothesisId && evidence.learnerRelation !== "unknown") {
@@ -189,7 +168,7 @@ export class LearningMapModule implements LearningMap {
     await this.store.appendEvidence(evidence);
     await this.store.saveOverlay(evidence.learnerId, state.profile.journeyId, state.profile.targetLanguage.code, nextOverlay);
     const place = nextOverlay.placeStates[evidence.cityKey];
-    return { evidenceId: evidence.id, cityKey: evidence.cityKey, ...place, visibleRevision, revision: nextOverlay.revision };
+    return { evidenceId: evidence.id, cityKey: evidence.cityKey, ...place, stage: this.stage(place.dimensions), visibleRevision, revision: nextOverlay.revision };
   }
 
   private async loadState(learnerId: string, journeyId?: string) {
@@ -218,7 +197,8 @@ export class LearningMapModule implements LearningMap {
       cities: overlay.route.map((key) => {
         const city = world.cities.find((candidate) => candidate.key === key);
         if (!city) throw new InvalidMapTransitionError(`Route references missing city ${key}.`);
-        return { ...city, ...overlay.placeStates[key], hypotheses: overlay.hypotheses.filter((hypothesis) => hypothesis.cityKey === key) };
+        const place = overlay.placeStates[key];
+        return { ...city, ...place, stage: this.stage(place.dimensions), hypotheses: overlay.hypotheses.filter((hypothesis) => hypothesis.cityKey === key) };
       }),
     };
   }
@@ -241,5 +221,26 @@ export class LearningMapModule implements LearningMap {
     if (overlay.hypotheses.some((hypothesis) => !keys.has(hypothesis.cityKey) || hypothesis.referenceNoteIds.length > 0)) {
       throw new InvalidMapTransitionError("Generated hypotheses cannot invent reference-note identifiers.");
     }
+  }
+
+  private stage(dimensions: VisitContext["dimensions"]) {
+    if (dimensions.independent_production === "reliable" && dimensions.contextual_variation === "reliable") return "moving_freely" as const;
+    if ([dimensions.comprehension, dimensions.supported_production, dimensions.independent_production].some((band) => band === "emerging" || band === "reliable")) return "getting_around" as const;
+    return "finding_your_bearings" as const;
+  }
+
+  private acceptBand(current: import("./types").LearningEvidence["band"], proposed: import("./types").LearningEvidence["band"], dimension: import("./types").LearningEvidence["dimension"], visitId: string, previous: LearningEvidence[]) {
+    const rank = { unobserved: 0, encountered: 1, emerging: 2, reliable: 3 } as const;
+    if (rank[proposed] <= rank[current]) return current;
+    if (proposed === "reliable") {
+      const earlierVisit = previous.some((item) => item.dimension === dimension && item.visitId !== visitId && rank[item.band] >= rank.emerging);
+      return earlierVisit ? "reliable" : "emerging";
+    }
+    return proposed;
+  }
+
+  private evidenceId(visitId: string, index: number) {
+    const hex = createHash("sha256").update(`${visitId}:${index}`).digest("hex").slice(0, 32);
+    return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20)}`;
   }
 }

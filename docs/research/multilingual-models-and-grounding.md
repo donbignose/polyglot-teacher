@@ -75,7 +75,7 @@ It is less useful for routine conversational scaffolding, encouragement, rolepla
 
 ### Recommended progression
 
-1. **MVP:** pass a small, reviewed `reference_note` bundle selected by city + target language + repertoire languages directly in the prompt. Store source, excerpt/paraphrase, language pair, scope, verification status, and version. This is deterministic retrieval and may be sufficient for a long time.
+1. **MVP:** let the tutor propose directly relevant `candidate_bridge` comparisons from its multilingual knowledge and label them as provisional. A small reviewed `reference_note` bundle may support stronger claims, but it is optional grounding rather than an exhaustive prerequisite or a checklist. Never distort a lesson to use an available note.
 2. **Growth:** add a `lookup_linguistic_notes(city, sourceLanguage, targetLanguage, facets)` tool using SQL/metadata filters and full-text search. Require the model to distinguish sourced facts from hypotheses and to return note IDs behind factual annotations.
 3. **Only at corpus scale:** add hybrid retrieval (metadata + lexical + multilingual embeddings + reranking). Google's Gemini Embedding work reports strong results across 250+ languages on MMTEB, showing that multilingual semantic retrieval is feasible; it does not prove retrieval quality for linguistic reference notes. [Gemini Embedding report](https://deepmind.google/research/publications/157741/)
 4. **Open-web search:** reserve for offline research/authoring or an explicit lookup flow. Google Search grounding supports all available languages and returns citations, but arbitrary web results are not automatically authoritative linguistic sources. [Grounding with Google Search](https://ai.google.dev/gemini-api/docs/google-search)
