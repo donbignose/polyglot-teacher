@@ -3,7 +3,7 @@ import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import type { VisitModelPort, DeltaReceiver } from "@/domain/city-visit/model-port";
-import { activeTutorTurnSchema, completionSchema, provisionalObservationSchema, readyToCloseTutorTurnSchema, visitOpeningTurnSchema, visitPlanSchema, type VisitContext, type VisitMessage, type VisitPhase } from "@/domain/city-visit/types";
+import { activeTutorTurnSchema, completionSchema, provisionalObservationSchema, readyToCloseTutorTurnSchema, tutorTurnSchema, visitIntentSchema, visitOpeningTurnSchema, visitPlanSchema, type VisitContext, type VisitMessage, type VisitPhase } from "@/domain/city-visit/types";
 import { allowedNextPhasesForTurn } from "@/domain/city-visit/visit-policy";
 import type { GenerationRecorder } from "./openai-model";
 
@@ -18,7 +18,10 @@ export function phaseAwareTutorTurnSchema(nextPhases: VisitPhase[]) {
   const permitsClosing = nextPhases.includes("ready_to_close");
   if (!activePhases.length && !permitsClosing) throw new Error("Tutor generation requires at least one active or closing phase.");
 
-  const closingSchema = readyToCloseTutorTurnSchema.extend({ observations: z.array(conservativeObservationSchema).max(5) });
+  const closingSchema = readyToCloseTutorTurnSchema.extend({
+    observations: z.array(conservativeObservationSchema).max(5),
+    intents: z.array(visitIntentSchema).max(0),
+  });
   if (!activePhases.length) return z.object({ turn: closingSchema });
 
   const nextPhaseSchema = activePhases.length === 1
@@ -188,7 +191,7 @@ export class OpenAiVisitModel implements VisitModelPort {
       `Visit JSON: ${JSON.stringify(input.visit)}`,
       `Messages JSON: ${JSON.stringify(input.messages)}`,
     ].join("\n"), onDelta, signal, 3200);
-    return generated.turn;
+    return tutorTurnSchema.parse(generated.turn);
   }
 
   async consolidate(input: Parameters<VisitModelPort["consolidate"]>[0]) {

@@ -37,7 +37,8 @@ describe("OpenAI Visit stream contract", () => {
       kind: "learner_action_required", nextPhase: "repairing", feedbackText: "Continue.", taskText: "Try again.",
       observations: [], intents: [], validationOutcome: null, prerequisiteGap: null,
     } }).success).toBe(false);
-    expect(() => zodTextFormat(schema, "visit_turn")).not.toThrow();
+    const providerFormat = zodTextFormat(schema, "visit_turn");
+    expect(JSON.stringify(providerFormat)).not.toContain('"items":[]');
   });
 
   it("uses the evaluated stronger model for Tutor and Architect defaults", () => {
