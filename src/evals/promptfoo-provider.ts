@@ -38,7 +38,7 @@ async function scenarios(): Promise<Map<string, EvalScenario>> {
 
 export default class PolyglotVisitProvider implements ApiProvider {
   id(): string {
-    return "polyglot-visit:city-visit-v9-terminal-turn-contract";
+    return "polyglot-visit:city-visit-v10-strict-turn-schema";
   }
 
   async callApi(_prompt: string, context?: CallApiContextParams): Promise<ProviderResponse> {

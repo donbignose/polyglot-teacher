@@ -62,7 +62,7 @@ After committing the measuring tool and subject, run the active portfolio throug
 ```bash
 unset EVAL_CASE
 EVAL_BASELINE_DESCRIPTION=baseline-v10-trustworthy-evals \
-EVAL_PROMPT_VERSION=city-visit-v9-terminal-turn-contract \
+EVAL_PROMPT_VERSION=city-visit-v10-strict-turn-schema \
 pnpm eval:baseline
 ```
 

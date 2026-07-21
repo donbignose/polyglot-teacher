@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { zodTextFormat } from "openai/helpers/zod";
 import { tutorTurnSchema, type VisitContext } from "@/domain/city-visit/types";
-import { defaultVisitArchitectModel, defaultVisitTutorModel, GuideTextDecoder, guideLanguageContract, optionalReferenceContract, phaseTaskContract, readyToCloseContract, textExerciseContract, tutorBridgeContract, visitOpeningGenerationSchema } from "./openai-visit-model";
+import { defaultVisitArchitectModel, defaultVisitTutorModel, GuideTextDecoder, guideLanguageContract, optionalReferenceContract, phaseAwareTutorTurnSchema, phaseTaskContract, readyToCloseContract, textExerciseContract, tutorBridgeContract, visitOpeningGenerationSchema } from "./openai-visit-model";
 
 describe("OpenAI Visit stream contract", () => {
   it("makes learner-action and ready-to-close turns mutually exclusive", () => {
@@ -16,6 +17,27 @@ describe("OpenAI Visit stream contract", () => {
       kind: "learner_action_required", nextPhase: "repairing", feedbackText: "Repair the missing part.", taskText: "Retry the complete challenge.",
       observations: [], intents: ["attempt_challenge"], validationOutcome: null, prerequisiteGap: null,
     }).success).toBe(true);
+  });
+
+  it("sends the same mutually exclusive Tutor contract to the model for permitted phases", () => {
+    const schema = phaseAwareTutorTurnSchema(["repairing", "ready_to_close"]);
+    expect(schema.safeParse({ turn: {
+      kind: "learner_action_required", nextPhase: "repairing", feedbackText: "Repair the missing part.", taskText: "Retry the challenge.",
+      observations: [], intents: ["attempt_challenge"], validationOutcome: null, prerequisiteGap: null,
+    } }).success).toBe(true);
+    expect(schema.safeParse({ turn: {
+      kind: "visit_ready_to_close", nextPhase: "ready_to_close", closingText: "Well done.",
+      observations: [], intents: [], validationOutcome: "progressed", prerequisiteGap: null,
+    } }).success).toBe(true);
+    expect(schema.safeParse({ turn: {
+      kind: "visit_ready_to_close", nextPhase: "repairing", closingText: "Try again.",
+      observations: [], intents: [], validationOutcome: "progressed", prerequisiteGap: null,
+    } }).success).toBe(false);
+    expect(schema.safeParse({ turn: {
+      kind: "learner_action_required", nextPhase: "repairing", feedbackText: "Continue.", taskText: "Try again.",
+      observations: [], intents: [], validationOutcome: null, prerequisiteGap: null,
+    } }).success).toBe(false);
+    expect(() => zodTextFormat(schema, "visit_turn")).not.toThrow();
   });
 
   it("uses the evaluated stronger model for Tutor and Architect defaults", () => {

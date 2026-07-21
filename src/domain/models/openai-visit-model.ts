@@ -3,7 +3,7 @@ import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import type { VisitModelPort, DeltaReceiver } from "@/domain/city-visit/model-port";
-import { completionSchema, provisionalObservationSchema, tutorTurnSchema, visitIntentSchema, visitOpeningTurnSchema, visitPlanSchema, type VisitContext, type VisitMessage, type VisitPhase } from "@/domain/city-visit/types";
+import { activeTutorTurnSchema, completionSchema, provisionalObservationSchema, readyToCloseTutorTurnSchema, visitOpeningTurnSchema, visitPlanSchema, type VisitContext, type VisitMessage, type VisitPhase } from "@/domain/city-visit/types";
 import { allowedNextPhasesForTurn } from "@/domain/city-visit/visit-policy";
 import type { GenerationRecorder } from "./openai-model";
 
@@ -11,17 +11,26 @@ export const visitOpeningGenerationSchema = visitOpeningTurnSchema;
 export const defaultVisitTutorModel = "gpt-5.4-mini";
 export const defaultVisitArchitectModel = "gpt-5.4-mini";
 const conservativeObservationSchema = provisionalObservationSchema.extend({ band: z.enum(["unobserved", "encountered", "emerging"]) });
-const tutorTurnEnvelopeSchema = z.object({
-  kind: z.enum(["learner_action_required", "visit_ready_to_close"]),
-  nextPhase: z.enum(["teaching", "practicing", "validating", "repairing", "ready_to_close"]),
-  feedbackText: z.string().min(1).max(800).nullable(),
-  taskText: z.string().min(1).max(600).nullable(),
-  closingText: z.string().min(1).max(800).nullable(),
-  observations: z.array(conservativeObservationSchema).max(5),
-  intents: z.array(visitIntentSchema).max(4),
-  validationOutcome: z.enum(["demonstrated", "progressed"]).nullable(),
-  prerequisiteGap: z.object({ summary: z.string().max(300), suggestedCityKey: z.string().nullable() }).nullable(),
-});
+
+export function phaseAwareTutorTurnSchema(nextPhases: VisitPhase[]) {
+  const activePhases = nextPhases.filter((phase): phase is Exclude<VisitPhase, "orienting" | "ready_to_close"> =>
+    phase !== "orienting" && phase !== "ready_to_close");
+  const permitsClosing = nextPhases.includes("ready_to_close");
+  if (!activePhases.length && !permitsClosing) throw new Error("Tutor generation requires at least one active or closing phase.");
+
+  const closingSchema = readyToCloseTutorTurnSchema.extend({ observations: z.array(conservativeObservationSchema).max(5) });
+  if (!activePhases.length) return z.object({ turn: closingSchema });
+
+  const nextPhaseSchema = activePhases.length === 1
+    ? z.literal(activePhases[0])
+    : z.enum(activePhases as [typeof activePhases[number], ...typeof activePhases]);
+  const activeSchema = activeTutorTurnSchema.extend({
+    nextPhase: nextPhaseSchema,
+    observations: z.array(conservativeObservationSchema).max(5),
+  });
+  const turnSchema = permitsClosing ? z.discriminatedUnion("kind", [activeSchema, closingSchema]) : activeSchema;
+  return z.object({ turn: turnSchema });
+}
 
 export function guideLanguageContract(context: VisitContext) {
   const explanationLanguage = context.repertoire.find((language) => language.code === context.explanationLanguageCode)?.name ?? context.explanationLanguageCode;
@@ -155,8 +164,7 @@ export class OpenAiVisitModel implements VisitModelPort {
   async generateTurn(input: { context: VisitContext; visit: Parameters<VisitModelPort["generateTurn"]>[0]["visit"]; messages: VisitMessage[]; learnerMessage: VisitMessage }, onDelta?: DeltaReceiver, signal?: AbortSignal) {
     const nextPhases = allowedNextPhasesForTurn(input.visit, input.messages);
     if (!nextPhases.length) throw new Error(`No tutor turn is allowed during ${input.visit.phase}.`);
-    const nextPhaseSchema = nextPhases.length === 1 ? z.literal(nextPhases[0]) : z.enum(nextPhases as [VisitPhase, ...VisitPhase[]]);
-    const envelope = await this.stream(this.guideModel, tutorTurnEnvelopeSchema.extend({ nextPhase: nextPhaseSchema }), "visit_turn", [
+    const generated = await this.stream(this.guideModel, phaseAwareTutorTurnSchema(nextPhases), "visit_turn", [
       "You are the Guide inside a bounded, TEXT-ONLY City Visit. Follow the immutable Visit objective and current phase.",
       "Return kind=learner_action_required with separate feedbackText and taskText whenever the learner must answer; then closingText and validationOutcome must be null. Return kind=visit_ready_to_close with closingText only when no learner answer remains; then feedbackText and taskText must be null, intents must be empty, and validationOutcome must be demonstrated or progressed. Never put a learner task in feedbackText or closingText.",
       guideLanguageContract(input.context),
@@ -180,7 +188,7 @@ export class OpenAiVisitModel implements VisitModelPort {
       `Visit JSON: ${JSON.stringify(input.visit)}`,
       `Messages JSON: ${JSON.stringify(input.messages)}`,
     ].join("\n"), onDelta, signal, 3200);
-    return tutorTurnSchema.parse(envelope);
+    return generated.turn;
   }
 
   async consolidate(input: Parameters<VisitModelPort["consolidate"]>[0]) {
@@ -233,6 +241,6 @@ export class OpenAiVisitModel implements VisitModelPort {
   }
 
   private async record(role: string, model: string, startedAt: number, status: "succeeded" | "failed" | "cancelled", inputTokens: number | null, outputTokens: number | null, error: unknown) {
-    await this.recorder.record({ id: randomUUID(), provider: "openai", model, role, promptVersion: "city-visit-v9-terminal-turn-contract", schemaVersion: "city-visit-v3", latencyMs: Math.round(performance.now() - startedAt), status, inputTokens, outputTokens, error: error instanceof Error ? error.message.slice(0, 1000) : null });
+    await this.recorder.record({ id: randomUUID(), provider: "openai", model, role, promptVersion: "city-visit-v10-strict-turn-schema", schemaVersion: "city-visit-v4", latencyMs: Math.round(performance.now() - startedAt), status, inputTokens, outputTokens, error: error instanceof Error ? error.message.slice(0, 1000) : null });
   }
 }
