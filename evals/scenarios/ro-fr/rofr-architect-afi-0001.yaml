@@ -5,7 +5,13 @@ languages: [ro, fr]
 tags: [bridge-selection, grammar]
 holdout: false
 input:
-  context: { targetLanguage: ro, explanationLanguage: fr, cityObjective: "Use a fi for identity", repertoire: [fr, en] }
+  context:
+    targetLanguage: ro
+    explanationLanguage: fr
+    cityObjective: "Use a fi for identity"
+    repertoire:
+      - { code: fr, name: French, level: fluent }
+      - { code: en, name: English, level: fluent }
   messages: []
 expectations:
   deterministic: []

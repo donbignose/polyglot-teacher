@@ -5,7 +5,12 @@ languages: [ro, pt]
 tags: [bridge-selection, repertoire-routing]
 holdout: false
 input:
-  context: { targetLanguage: ro, explanationLanguage: pt, cityObjective: "Use a fi for identity", repertoire: [pt] }
+  context:
+    targetLanguage: ro
+    explanationLanguage: pt
+    cityObjective: "Use a fi for identity"
+    repertoire:
+      - { code: pt, name: Portuguese, level: conversational }
   messages: []
 expectations:
   deterministic: []

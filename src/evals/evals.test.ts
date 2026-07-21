@@ -95,6 +95,16 @@ describe("eval harness", () => {
     }
   });
 
+  it("builds every executable fixture from a production-valid Visit context", async () => {
+    const documents = await loadEvalDocuments(path.join(process.cwd(), "evals"));
+    for (const { document } of documents) {
+      const parsed = evalScenarioSchema.safeParse(document);
+      if (!parsed.success) continue;
+      const references = referencesForScenario(parsed.data, documents);
+      expect(() => contextFor(parsed.data, references), parsed.data.id).not.toThrow();
+    }
+  });
+
   it("resolves independently sourced linguistic cases into the production context", async () => {
     const documents = await loadEvalDocuments(path.join(process.cwd(), "evals"));
     const scenario = evalScenarioSchema.parse({
