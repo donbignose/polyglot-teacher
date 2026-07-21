@@ -219,10 +219,15 @@ Evaluate:
 
 Once speech is introduced:
 
-- pronunciation assessment
-- handling STT errors
+- intended meaning versus actually observed speech
+- derived-transcript uncertainty and learner correction
+- pronunciation assessment precision, recall, calibration, and abstention
+- paired correct/error recordings that expose acoustic normalization
+- intelligibility and fluency without treating accent as failure
+- advisory speech observations versus evidence safe for map updates
+- general audio models compared with specialist speech services only when a stable gap is demonstrated
 - spoken conversation flow
-- recovery after recognition mistakes
+- recovery after audio-understanding mistakes
 
 ---
 
