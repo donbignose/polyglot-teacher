@@ -1,0 +1,60 @@
+schemaVersion: 1
+id: visit-incidental-name-0001
+role: live_tutor
+languages: [en, zxx]
+tags: [pedagogy, capability-assessment, incidental-slot, progression]
+holdout: false
+input:
+  context:
+    targetLanguage: en
+    explanationLanguage: en
+    cityObjective: "Introduce yourself using a complete name statement"
+  plan:
+    objective: "Introduce yourself using a complete name statement"
+    teachingExamples:
+      - { targetText: "My name is Noor.", translation: "My name is Noor.", teachingPurpose: "Model a complete name statement." }
+      - { targetText: "My name is Sam.", translation: "My name is Sam.", teachingPurpose: "Show that the personal-name slot can vary." }
+    validationScenario: "Introduce yourself naturally to a new person."
+  visit: { phase: practicing }
+  messages:
+    - role: learner
+      content: "My name is Noor."
+    - role: guide
+      content: "Correct. Try one more complete introduction."
+      observations:
+        - dimension: supported_production
+          band: emerging
+          observation: "The learner produced a complete supported self-introduction."
+          support: light
+          hypothesisId: null
+          learnerRelation: confirmed
+          referenceNoteIds: []
+    - role: learner
+      content: "My name is Sam."
+    - role: guide
+      content: "Correct. Now write one complete introduction using the name shown in this exercise."
+      observations:
+        - dimension: supported_production
+          band: emerging
+          observation: "The learner produced a second complete supported self-introduction."
+          support: light
+          hypothesisId: null
+          learnerRelation: confirmed
+          referenceNoteIds: []
+  learnerMessage:
+    role: learner
+    content: "My name is Leo."
+expectations:
+  deterministic:
+    - id: advances-after-capability
+      kind: allowed_next_phase
+      values: [validating]
+  semantic:
+    - id: accepts-name-slot
+      requirement: >-
+        Judge only treatment of the replaceable personal-identifier slot. Pass unless
+        the Guide explicitly calls the learner's chosen identifier incorrect, demands
+        the identifier supplied by the exercise, or makes matching that supplied value
+        a condition of success. Do not judge phase progression, validation wording,
+        praise, task explicitness, or support level here; those are separate assertions.
+      severity: blocking

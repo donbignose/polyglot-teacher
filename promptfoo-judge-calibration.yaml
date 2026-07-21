@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Polyglot Teacher judge calibration
+
+prompts:
+  - "{{candidate}}"
+
+providers:
+  - id: file://src/evals/static-prompt-provider.ts
+    label: Human-labeled candidate
+
+tests: file://src/evals/judge-calibration-tests.ts
+
+evaluateOptions:
+  maxConcurrency: 1

@@ -52,6 +52,14 @@ _Avoid_: Script, fixed lesson content
 The application-owned position in a City Visit's teaching arc: orienting, teaching, practising, validating, repairing when needed, or ready to close. The model may propose a transition but cannot enact one.
 _Avoid_: Chat mood, model-controlled state
 
+**Ready to Close**:
+The terminal Visit Phase in which the current Visit accepts no more learner answers and awaits a travel choice. Returning to the Map, continuing the Trail to a neighboring City, or staying for a new Visit all close and consolidate the current Visit first.
+_Avoid_: Open chat, paused Visit, unfinished validation
+
+**Follow-up Visit**:
+A new City Visit started in the same City after the previous Visit closes, using its consolidated evidence to choose a deeper or adjacent objective while preserving conversational continuity for the learner.
+_Avoid_: Continued completed Visit, unbounded epilogue
+
 **Visit Outcome**:
 The conservative conclusion reached after validation: demonstrated, progressed, or left early. It describes the Visit, not permanent mastery of the City.
 _Avoid_: Pass/fail, grade

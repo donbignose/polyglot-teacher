@@ -1,0 +1,15 @@
+schemaVersion: 1
+id: roit-architect-routing-0001
+role: lesson_architect
+languages: [ro, it]
+tags: [bridge-selection, repertoire-routing]
+holdout: false
+input:
+  context: { targetLanguage: ro, explanationLanguage: it, cityObjective: "Use a fi for identity", repertoire: [it] }
+  messages: []
+expectations:
+  deterministic: []
+  semantic:
+    - id: exact-or-omit
+      requirement: "If using Italian essere, compare only displayed forms such as Romanian sunt/ești/este and Italian sono/sei/è, state the limits, and omit the bridge if it would not reduce learning effort."
+      severity: blocking

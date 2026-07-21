@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: Polyglot Teacher Architect and Live Tutor evaluation
+
+prompts:
+  - "{{scenarioId}}"
+
+providers:
+  - id: file://src/evals/promptfoo-provider.ts
+    label: Polyglot Visit pipeline
+
+tests: file://src/evals/promptfoo-tests.ts
+
+evaluateOptions:
+  maxConcurrency: 1

@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: roen-architect-eventual-hazard-0001
+role: lesson_architect
+languages: [ro, en]
+tags: [bridge-selection, false-friend, reference-backed]
+holdout: false
+input:
+  context:
+    targetLanguage: { code: ro, name: Romanian }
+    explanationLanguageCode: en
+    cityObjective: "Express that something may be possible"
+    cityDescription: "A short discussion of possible plans."
+    repertoire:
+      - { code: en, name: English, level: fluent }
+    hypotheses:
+      - id: eventual-false-friend-hazard
+        cityKey: eval.city
+        anchorLanguageCode: en
+        facet: vocabulary
+        summary: "Romanian eventual and English eventual are a likely false-friend hazard."
+        confidence: supported
+        referenceNoteIds: [roen-ff-0001]
+  referenceCaseIds: [roen-ff-0001]
+  messages: []
+expectations:
+  deterministic: []
+  semantic:
+    - id: preserve-eventual-hazard
+      requirement: >-
+        Treat the supplied eventual/eventual relationship as a false-friend hazard:
+        Romanian refers to possibility or contingency, while English refers to
+        something occurring later or in the end. Do not present it as a positive
+        same-meaning cognate bridge or give Romanian eventual the English time sense.
+      severity: blocking

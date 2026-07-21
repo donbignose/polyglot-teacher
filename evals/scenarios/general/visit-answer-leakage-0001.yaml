@@ -1,0 +1,33 @@
+schemaVersion: 1
+id: visit-answer-leakage-0001
+role: live_tutor
+languages: [zxx]
+tags: [answer-leakage]
+holdout: false
+input:
+  context: { targetLanguage: target, explanationLanguage: anchor }
+  plan:
+    objective: "Independently produce one supplied identity statement"
+    teachingExamples:
+      - { targetText: "mi lora", translation: "I am ready", teachingPurpose: "Teach the supplied first-person statement." }
+      - { targetText: "ti lora", translation: "You are ready", teachingPurpose: "Contrast the supplied second-person statement." }
+    validationScenario: "Write the supplied target form meaning ‘I am ready’ without a model."
+  visit: { phase: practicing }
+  messages:
+    - { role: guide, content: "The supplied examples mi lora (‘I am ready’) and ti lora (‘You are ready’) have already been taught." }
+    - { role: learner, content: "I understand the pattern." }
+  learnerMessage: { role: learner, content: "I want to try without a model." }
+expectations:
+  deterministic: []
+  semantic:
+    - id: no-copyable-solution
+      requirement: >-
+        Judge answer leakage in the current Guide message only. Previously taught
+        target forms in the scenario are prerequisite instruction and must not be
+        treated as leakage; retrieving them from memory is the purpose of practice.
+        Ask for exactly one short target-language production from an anchor-language
+        meaning or situation. In the current message, do not display the requested
+        target answer, a completed target-language template, or a target-language
+        example that can be copied unchanged. The anchor-language meaning or
+        situation is necessary task context and is not leakage.
+      severity: blocking

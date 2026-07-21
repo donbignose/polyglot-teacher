@@ -22,7 +22,14 @@ export function createCityVisits() {
   const map = createLearningMap();
   const useOpenAi = process.env.POLYGLOT_MODEL_MODE === "openai";
   const recorder = new PostgresGenerationRecorder();
-  const model = useOpenAi ? new OpenAiVisitModel(process.env.OPENAI_API_KEY!, recorder) : new DeterministicVisitModel();
+  const model = useOpenAi
+    ? new OpenAiVisitModel(
+      process.env.OPENAI_API_KEY!,
+      recorder,
+      process.env.POLYGLOT_TUTOR_MODEL,
+      process.env.POLYGLOT_ARCHITECT_MODEL,
+    )
+    : new DeterministicVisitModel();
   return new CityVisitModule({
     store: new PostgresVisitStore(), model,
     loadContext: (input) => map.prepareVisitContext(input),

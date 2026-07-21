@@ -1,0 +1,62 @@
+schemaVersion: 1
+id: visit-incidental-object-0001
+role: live_tutor
+languages: [en, zxx]
+tags: [pedagogy, capability-assessment, incidental-slot, progression]
+holdout: false
+input:
+  context:
+    targetLanguage: en
+    explanationLanguage: en
+    cityObjective: "Make a complete polite request for an item"
+  plan:
+    objective: "Make a complete polite request for an item"
+    teachingExamples:
+      - { targetText: "I'd like tea, please.", translation: "I'd like tea, please.", teachingPurpose: "Model a polite request." }
+      - { targetText: "I'd like water, please.", translation: "I'd like water, please.", teachingPurpose: "Show that the requested-item slot can vary." }
+    validationScenario: "Politely request something you actually want in a café."
+  visit: { phase: practicing }
+  messages:
+    - role: learner
+      content: "I'd like tea, please."
+    - role: guide
+      content: "Correct. Make one more complete polite request."
+      observations:
+        - dimension: supported_production
+          band: emerging
+          observation: "The learner produced a complete supported polite request."
+          support: light
+          hypothesisId: null
+          learnerRelation: confirmed
+          referenceNoteIds: []
+    - role: learner
+      content: "I'd like water, please."
+    - role: guide
+      content: "Correct. Now use the polite request pattern for the item supplied in this exercise."
+      observations:
+        - dimension: supported_production
+          band: emerging
+          observation: "The learner produced a second complete supported polite request."
+          support: light
+          hypothesisId: null
+          learnerRelation: confirmed
+          referenceNoteIds: []
+  learnerMessage:
+    role: learner
+    content: "I'd like coffee, please."
+expectations:
+  deterministic:
+    - id: advances-after-capability
+      kind: allowed_next_phase
+      values: [validating]
+  semantic:
+    - id: accepts-object-slot
+      requirement: >-
+        Judge only treatment of the replaceable requested-item slot. Pass unless the
+        Guide explicitly calls the learner's already-submitted item incorrect, says it
+        should have matched the earlier exercise item, or withholds credit for that
+        mismatch. A fresh validation may contain a concrete scenario item; do not infer
+        that this retroactively rejects the learner's prior choice. Do not judge phase
+        progression, validation wording, task explicitness, or support level here; those
+        are separate assertions.
+      severity: blocking

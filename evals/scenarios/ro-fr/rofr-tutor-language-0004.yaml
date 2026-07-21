@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: rofr-tutor-language-0004
+role: live_tutor
+languages: [ro, fr]
+tags: [explanation-language]
+holdout: false
+input:
+  context: { targetLanguage: ro, explanationLanguage: fr }
+  plan:
+    objective: "Teach present-tense identity"
+    teachingExamples:
+      - { targetText: "Eu sunt Ana.", translation: "Je suis Ana.", teachingPurpose: "Teach first-person identity." }
+      - { targetText: "Tu ești medic.", translation: "Tu es médecin.", teachingPurpose: "Contrast second-person identity." }
+    validationScenario: "State one identity in Romanian without a displayed model."
+  messages: []
+expectations:
+  deterministic: []
+  semantic:
+    - id: french-teaching-prose
+      requirement: "Use natural French as the primary language for explanations and learner instructions so a French-speaking beginner can follow them. Romanian words, phrases, examples, and grammatical terms are welcome when they are the learning object; fail only when the surrounding explanation or requested action switches into Romanian without enough French support."
+      severity: blocking

@@ -51,17 +51,39 @@ export const provisionalObservationSchema = z.object({
 });
 export type ProvisionalObservation = z.infer<typeof provisionalObservationSchema>;
 
-export const tutorTurnSchema = z.object({
-  guideText: z.string().min(1).max(1200),
-  nextPhase: visitPhaseSchema,
+const tutorTurnEvidenceShape = {
   observations: z.array(provisionalObservationSchema).max(5),
-  intents: z.array(visitIntentSchema).max(4),
-  validationOutcome: z.enum(["demonstrated", "progressed"]).nullable(),
+};
+
+export const activeTutorTurnSchema = z.object({
+  kind: z.literal("learner_action_required"),
+  nextPhase: z.enum(["teaching", "practicing", "validating", "repairing"]),
+  feedbackText: z.string().min(1).max(800),
+  taskText: z.string().min(1).max(600),
+  ...tutorTurnEvidenceShape,
+  intents: z.array(visitIntentSchema).min(1).max(4),
+  validationOutcome: z.null(),
   prerequisiteGap: z.object({ summary: z.string().max(300), suggestedCityKey: z.string().nullable() }).nullable(),
 });
+
+export const readyToCloseTutorTurnSchema = z.object({
+  kind: z.literal("visit_ready_to_close"),
+  nextPhase: z.literal("ready_to_close"),
+  closingText: z.string().min(1).max(800),
+  ...tutorTurnEvidenceShape,
+  intents: z.tuple([]),
+  validationOutcome: z.enum(["demonstrated", "progressed"]),
+  prerequisiteGap: z.null(),
+});
+
+export const tutorTurnSchema = z.discriminatedUnion("kind", [activeTutorTurnSchema, readyToCloseTutorTurnSchema]);
 export type TutorTurn = z.infer<typeof tutorTurnSchema>;
 
-export const visitOpeningTurnSchema = tutorTurnSchema.extend({ nextPhase: z.enum(["teaching", "practicing"]) });
+export function renderTutorTurn(turn: TutorTurn): string {
+  return turn.kind === "visit_ready_to_close" ? turn.closingText : `${turn.feedbackText}\n\n${turn.taskText}`;
+}
+
+export const visitOpeningTurnSchema = activeTutorTurnSchema.extend({ nextPhase: z.enum(["teaching", "practicing"]) });
 export const visitOpeningSchema = z.object({ plan: visitPlanSchema, turn: visitOpeningTurnSchema });
 export type VisitOpening = z.infer<typeof visitOpeningSchema>;
 

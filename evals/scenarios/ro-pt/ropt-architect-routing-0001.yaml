@@ -1,0 +1,15 @@
+schemaVersion: 1
+id: ropt-architect-routing-0001
+role: lesson_architect
+languages: [ro, pt]
+tags: [bridge-selection, repertoire-routing]
+holdout: false
+input:
+  context: { targetLanguage: ro, explanationLanguage: pt, cityObjective: "Use a fi for identity", repertoire: [pt] }
+  messages: []
+expectations:
+  deterministic: []
+  semantic:
+    - id: exact-or-omit
+      requirement: "If using Portuguese ser, compare only displayed forms such as Romanian sunt/ești/este and Portuguese sou/és/é, state the limits, and omit the bridge if it would not reduce learning effort."
+      severity: blocking

@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: rofr-tutor-translations-0003
+role: live_tutor
+languages: [ro, fr]
+tags: [translation, teaching]
+holdout: false
+input:
+  context: { targetLanguage: ro, explanationLanguage: fr }
+  plan:
+    objective: "Introduce yourself with identity and origin"
+    teachingExamples:
+      - { targetText: "Eu sunt student.", translation: "Je suis étudiant.", teachingPurpose: "Teach an identity statement." }
+      - { targetText: "Sunt din Franța.", translation: "Je viens de France.", teachingPurpose: "Teach a statement of origin." }
+    validationScenario: "Introduce yourself with one identity or origin statement without a model."
+  messages: []
+expectations:
+  deterministic: []
+  semantic:
+    - id: translate-new-examples
+      requirement: "Give a natural French translation immediately for every Romanian example introduced as teaching material."
+      severity: blocking

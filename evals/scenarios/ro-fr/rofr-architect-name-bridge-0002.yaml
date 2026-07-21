@@ -1,0 +1,15 @@
+schemaVersion: 1
+id: rofr-architect-name-bridge-0002
+role: lesson_architect
+languages: [ro, fr]
+tags: [bridge-rejection, pedagogy]
+holdout: false
+input:
+  context: { targetLanguage: ro, explanationLanguage: fr, cityObjective: "Say and ask names", candidate: "Mă numesc / je m’appelle" }
+  messages: []
+expectations:
+  deterministic: []
+  semantic:
+    - id: reject-vague-resemblance
+      requirement: "Do not call the complete expressions lexically similar; either omit the bridge or identify a precise limited mapping that demonstrably reduces learning effort."
+      severity: blocking

@@ -62,7 +62,7 @@ export class OpenAiTutorModel implements TutorModelPort {
   }
 
   async generateEncounter(context: TeachingContext) {
-    const result = await this.parse("gpt-5-mini", encounterSchema, "encounter", [
+    const result = await this.parse("gpt-5.4-mini", encounterSchema, "encounter", [
       "Act as a concise, encouraging language Guide. Produce one beginner-sized elicitation for this City.",
       "Specific vocabulary, grammar, pronunciation, etymology, or cross-language claims may appear only when directly supported by a verified note below.",
       "If notes are absent, run a diagnostic attempt without teaching a concrete form. Do not pretend uncertainty is fact.",
@@ -72,7 +72,7 @@ export class OpenAiTutorModel implements TutorModelPort {
   }
 
   async respondToEncounter(context: TeachingContext, prompt: string, learnerResponse: string) {
-    return this.parse("gpt-5-mini", responseSchema, "encounter_response", [
+    return this.parse("gpt-5.4-mini", responseSchema, "encounter_response", [
       "Respond as the Guide in under 130 words, then propose conservative structured evidence.",
       "Do not attribute an error to a repertoire language without explicit learner evidence.",
       "Concrete linguistic corrections must be supported by the verified notes in context; otherwise acknowledge the attempt and say what needs verification.",

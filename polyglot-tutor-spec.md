@@ -35,7 +35,7 @@ The shared Language World owns stable capabilities and semantic topology. The le
 
 A City is a teaching coordinate that can host many Encounters at increasing depth. Encounters teach, elicit, repair, or confirm a small capability.
 
-A City Visit is the bounded, resumable session that composes those Encounters into an adaptive arc: orient, connect, model, practise, validate, optionally repair and retry once, then close. The application owns the phase and objective; the model proposes prose, provisional observations, and legal next steps.
+A City Visit is the bounded, resumable session that composes those Encounters into an adaptive arc: orient, connect, model, practise, validate, optionally repair and retry once, then close. The application owns the phase and objective; the model returns either an active turn with separate feedback and learner task, or a ready-to-close acknowledgement with no task or conversational intents. At ready to close, the application offers Return to Map, Continue on Trail, or Stay in City; every choice consolidates the current Visit before navigation or a follow-up Visit begins.
 
 A Journey is a sustained real-world purpose. Quests are recognizable communicative pursuits within a Journey, culminating in an attemptable Quest Challenge. Quest preparation may recommend a route, but challenges are never locked behind completion gates.
 
@@ -67,7 +67,7 @@ It runs against local Supabase, supports one editable local learner without auth
 - Provider/model/prompt/schema versions and operational metrics are recorded for live generation.
 - Deterministic model and in-memory store adapters support fast tests.
 
-Initial OpenAI roles are `gpt-5.4-mini` for structured world/overlay generation, `gpt-5-mini` for Guide interactions, and a smaller structured extractor when evidence extraction becomes independent from the tutor call. Model choice remains replaceable and will be decided through product-specific bake-offs against Gemini and Qwen.
+Initial OpenAI roles use `gpt-5.4-mini` for structured world/overlay generation, Lesson Architect planning, and Guide interactions. A focused Tutor bake-off improved difficult progression and bridge-discipline cases compared with `gpt-5-mini`, while environment overrides keep model choice replaceable. A smaller structured extractor remains an option when evidence extraction becomes independent from the Tutor call; Gemini and Qwen remain future product-specific bake-off candidates.
 
 ## Linguistic truth and grounding
 

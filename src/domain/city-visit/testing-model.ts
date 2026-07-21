@@ -23,10 +23,12 @@ export class DeterministicVisitModel implements VisitModelPort {
   }
   async generateOpening(input: Parameters<VisitModelPort["generateOpening"]>[0], onDelta?: Parameters<VisitModelPort["generateOpening"]>[1]): Promise<TutorTurn> {
     this.openingCalls += 1;
-    const guideText = `Welcome to ${input.context.city.name}. Romanian uses “Bună” as a friendly greeting. In a short text exchange, which opening fits better: “Bună” or “La revedere”? Reply with your choice and what you think it does.`;
+    const feedbackText = `Welcome to ${input.context.city.name}. Romanian uses “Bună” as a friendly greeting.`;
+    const taskText = "In a short text exchange, which opening fits better: “Bună” or “La revedere”? Reply with your choice and what you think it does.";
+    const guideText = `${feedbackText}\n\n${taskText}`;
     await onDelta?.(guideText);
     return {
-      guideText, nextPhase: "teaching", observations: [], intents: [...intents], validationOutcome: null, prerequisiteGap: null,
+      kind: "learner_action_required", feedbackText, taskText, nextPhase: "teaching", observations: [], intents: [...intents], validationOutcome: null, prerequisiteGap: null,
     };
   }
   async generateTurn(input: Parameters<VisitModelPort["generateTurn"]>[0], onDelta?: Parameters<VisitModelPort["generateTurn"]>[1]): Promise<TutorTurn> {
@@ -36,10 +38,14 @@ export class DeterministicVisitModel implements VisitModelPort {
     const nextPhase = reachedTurnCeiling ? "ready_to_close" : needsRepair ? "repairing" : phase === "teaching" ? "practicing" : phase === "practicing" ? "validating" : "ready_to_close";
     const guideText = nextPhase === "practicing" ? "Model: Bună! Sunt Leo. Now adapt the model with your own name." : nextPhase === "validating" ? "Good. Now try the short interaction independently: greet me and introduce yourself." : nextPhase === "repairing" ? "Let’s reduce it: use Bună plus Sunt and your name, then retry once." : "You reused the introduction independently. The Visit is ready to finish.";
     await onDelta?.(guideText);
+    if (nextPhase === "ready_to_close") return {
+      kind: "visit_ready_to_close", closingText: guideText, nextPhase, intents: [],
+      observations: [{ dimension: "independent_production", band: "emerging", observation: "The learner independently completed the validation interaction.", support: "none", hypothesisId: null, learnerRelation: "unknown", referenceNoteIds: [] }],
+      validationOutcome: reachedTurnCeiling || phase === "repairing" ? "progressed" : "demonstrated", prerequisiteGap: null,
+    };
     return {
-      guideText, nextPhase, intents: nextPhase === "ready_to_close" ? [] : [...intents, ...(nextPhase === "validating" ? ["attempt_challenge" as const] : [])],
-      observations: nextPhase === "ready_to_close" ? [{ dimension: "independent_production", band: "emerging", observation: "The learner independently completed the validation interaction.", support: "none", hypothesisId: null, learnerRelation: "unknown", referenceNoteIds: [] }] : [],
-      validationOutcome: nextPhase === "ready_to_close" ? (reachedTurnCeiling || phase === "repairing" ? "progressed" : "demonstrated") : null, prerequisiteGap: null,
+      kind: "learner_action_required", feedbackText: "Let’s continue.", taskText: guideText, nextPhase,
+      intents: [...intents, ...(nextPhase === "validating" ? ["attempt_challenge" as const] : [])], observations: [], validationOutcome: null, prerequisiteGap: null,
     };
   }
   async consolidate(input: Parameters<VisitModelPort["consolidate"]>[0]) {

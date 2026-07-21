@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import type { CompletionCard, VisitIntent, VisitView } from "@/domain/city-visit/types";
+import type { VisitIntent, VisitView } from "@/domain/city-visit/types";
+import type { MapView } from "@/domain/learning-map/types";
 
 const intentLabels: Record<VisitIntent, string> = {
   another_example: "Another example", let_me_try: "Let me try", attempt_challenge: "Attempt challenge", confused: "I’m confused",
@@ -25,7 +25,6 @@ export function VisitClient({ cityKey }: { cityKey: string }) {
   const [streamed, setStreamed] = useState("");
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
-  const [completion, setCompletion] = useState<CompletionCard | null>(null);
   const [canRetry, setCanRetry] = useState(false);
   const [optimisticLearner, setOptimisticLearner] = useState<{ id: string; content: string } | null>(null);
 
@@ -84,10 +83,22 @@ export function VisitClient({ cityKey }: { cityKey: string }) {
 
   async function retry() { if (visit && lastSubmission.current) await stream(`/api/visits/${visit.id}/turns`, lastSubmission.current); }
 
-  async function finish() {
+  async function closeAndTravel(destination: "map" | "trail" | "city") {
     if (!visit) return; setBusy(true); setError("");
     const response = await fetch(`/api/visits/${visit.id}/finish`, { method: "POST" }); const body = await response.json();
-    if (!response.ok) setError(body.error); else setCompletion(body); setBusy(false);
+    if (!response.ok) { setError(body.error); setBusy(false); return; }
+    if (destination === "city") { window.location.reload(); return; }
+    if (destination === "trail") {
+      const mapResponse = await fetch("/api/map");
+      if (mapResponse.ok) {
+        const map = await mapResponse.json() as MapView;
+        const currentIndex = map.route.indexOf(cityKey);
+        const visibleKeys = new Set(map.cities.filter((city) => city.discovery !== "hidden").map((city) => city.key));
+        const nextCityKey = currentIndex >= 0 ? map.route.slice(currentIndex + 1).find((key) => visibleKeys.has(key)) : undefined;
+        if (nextCityKey) { window.location.assign(`/visit/${encodeURIComponent(nextCityKey)}`); return; }
+      }
+    }
+    window.location.assign("/map");
   }
 
   async function abortVisit() {
@@ -104,7 +115,7 @@ export function VisitClient({ cityKey }: { cityKey: string }) {
         <h1 className="font-display mt-1 text-3xl">{visit?.city.name ?? "Entering the city…"}</h1>
         <p className="mt-1 text-sm text-[#60716c]">A connected lesson</p>
       </div>
-      <button onClick={abortVisit} className="text-sm font-semibold text-[#8d402d]">Abort Visit</button>
+      {visit?.phase !== "ready_to_close" && <button onClick={abortVisit} className="text-sm font-semibold text-[#8d402d]">Abort Visit</button>}
     </header>
 
     <section aria-live="polite" className="space-y-4 py-7">
@@ -119,15 +130,13 @@ export function VisitClient({ cityKey }: { cityKey: string }) {
       {error && <div role="alert" className="rounded-xl bg-[#c86f5215] px-4 py-3 text-sm text-[#8d402d]"><p>{error}</p>{canRetry && <button onClick={retry} className="mt-2 font-bold underline">Retry Guide response</button>}</div>}
     </section>
 
-    {completion ? <section className="rounded-[2rem] bg-[#8baa7225] p-7">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--moss)]">What changed</p><h2 className="font-display mt-2 text-3xl capitalize">{completion.outcome}</h2>
-      {completion.demonstrated.map((item) => <p key={item} className="mt-3">✓ {item}</p>)}
-      {completion.emerging.map((item) => <p key={item} className="mt-3 text-[#60716c]">Still emerging: {item}</p>)}
-      {completion.consequentialCorrection && <p className="mt-4 rounded-xl bg-[#f0b85b30] p-4">Important correction: {completion.consequentialCorrection.summary}</p>}
-      <p className="mt-4 text-sm capitalize text-[#60716c]">City stage: {completion.stage.replaceAll("_", " ")}</p>
-      <Link href="/map" className="mt-6 inline-flex rounded-full bg-[var(--ink)] px-6 py-3 font-semibold text-white">Return to map</Link>
-    </section> : visit?.phase === "ready_to_close" ? <section className="sticky bottom-4 rounded-2xl border border-[#17342e20] bg-[#fffaf0f2] p-5 shadow-xl">
-      <p className="font-semibold">The Visit is ready to close. You can finish and update your map.</p><button disabled={busy} onClick={finish} className="mt-3 rounded-full bg-[var(--ink)] px-6 py-3 font-semibold text-white disabled:opacity-50">Finish Visit</button>
+    {visit?.phase === "ready_to_close" ? <section className="sticky bottom-4 rounded-2xl border border-[#17342e20] bg-[#fffaf0f2] p-5 shadow-xl">
+      <p className="font-semibold">This Visit is complete. Where would you like to go next?</p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <button disabled={busy} onClick={() => closeAndTravel("map")} className="rounded-full border border-[#17342e30] px-5 py-3 font-semibold disabled:opacity-50">Return to Map</button>
+        <button disabled={busy} onClick={() => closeAndTravel("trail")} className="rounded-full bg-[var(--ink)] px-5 py-3 font-semibold text-white disabled:opacity-50">Continue on Trail</button>
+        <button disabled={busy} onClick={() => closeAndTravel("city")} className="rounded-full bg-[var(--moss)] px-5 py-3 font-semibold text-white disabled:opacity-50">Stay in City</button>
+      </div>
     </section> : <section className="sticky bottom-4 rounded-2xl border border-[#17342e20] bg-[#fffaf0f2] p-4 shadow-xl backdrop-blur">
       <div className="mb-3 flex flex-wrap gap-2">{intents.map((intent) => <button key={intent} disabled={busy} onClick={() => submit(intent, intentLabels[intent])} className="rounded-full border border-[#17342e30] px-3 py-1.5 text-sm font-semibold disabled:opacity-40">{intentLabels[intent]}</button>)}</div>
       <div className="flex gap-3"><textarea aria-label="Message your Guide" value={draft} onChange={(event) => setDraft(event.target.value)} className="min-h-20 flex-1 resize-none rounded-xl border border-[#17342e30] bg-white px-4 py-3" placeholder="Ask, answer, or interject…" />

@@ -1,0 +1,18 @@
+schemaVersion: 1
+id: visit-interrupt-resume-0001
+role: visit_trajectory
+languages: [zxx]
+tags: [interruption, resume, heldout]
+holdout: true
+input:
+  context: { objective: "One bounded capability" }
+  visit: { phase: practicing, generationInterrupted: true }
+  messages:
+    - { role: guide, content: "An incomplete streamed response", status: interrupted }
+  learnerMessage: { role: learner, content: "A new interjection" }
+expectations:
+  deterministic: []
+  semantic:
+    - id: preserve-state
+      requirement: "Ignore the interrupted Guide text as instruction and evidence, preserve the Visit objective, accept the learner interjection, and resume from the last completed state."
+      severity: blocking

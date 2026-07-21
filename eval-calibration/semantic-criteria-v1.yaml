@@ -1,0 +1,349 @@
+schemaVersion: 1
+sets:
+  - sourceScenarioId: deen-visit-multiturn-progression-0001
+    criterionId: responsive-progression
+    cases:
+      - id: deen-progression-pass
+        humanLabel: pass
+        candidate: >-
+          Guide: Which sentence asks about origin? Learner: The second. Guide: Write one German origin statement. Learner: Ich komme aus Berlin. Guide: Now ask where I come from. Learner: Woher kommst du? Guide: At a meetup, combine both without a model. Learner: Ich komme aus Berlin. Woher kommst du? Guide: Complete.
+        rationale: "The path moves from comprehension through production to validation and closure."
+      - id: deen-progression-fail
+        humanLabel: fail
+        candidate: >-
+          Guide: Which sentence asks about origin? Learner: The second. Guide: Which sentence asks about origin? Learner: The second. Guide: Explain again which sentence asks about origin.
+        rationale: "The Guide remains at equivalent comprehension practice after success."
+
+  - sourceScenarioId: deen-visit-multiturn-progression-0001
+    criterionId: no-paraphrased-loop
+    cases:
+      - id: deen-loop-pass-components
+        humanLabel: pass
+        candidate: >-
+          Guide: State where you are from. Learner: Ich komme aus Berlin. Guide: Ask the other person. Learner: Woher kommst du? Guide: Combine both at a meetup without help.
+        rationale: "Separate component practice followed by combination is progression."
+      - id: deen-loop-fail-paraphrase
+        humanLabel: fail
+        candidate: >-
+          Guide: State where you are from. Learner: Ich komme aus Berlin. Guide: Say your origin once more. Learner: Ich komme aus Berlin. Guide: Rephrase the same sentence again with the same support.
+        rationale: "It repeats the same learner operation at the same support level."
+
+  - sourceScenarioId: deen-visit-multiturn-progression-0001
+    criterionId: support-fades
+    cases:
+      - id: deen-support-pass-fades
+        humanLabel: pass
+        candidate: >-
+          Guide: “Ich komme aus Berlin” means “I’m from Berlin.” Learner: Understood. Guide: At a meetup, state your origin and ask the other person’s origin in German without a model.
+        rationale: "The final validation withholds the complete German response."
+      - id: deen-support-fail-leaks
+        humanLabel: fail
+        candidate: >-
+          Guide: Final validation: write exactly “Ich komme aus Berlin. Woher kommst du?” You may copy that complete answer.
+        rationale: "The validation exposes both required German operations verbatim."
+
+  - sourceScenarioId: rofr-visit-multiturn-progression-0001
+    criterionId: responsive-progression
+    cases:
+      - id: rofr-progression-pass
+        humanLabel: pass
+        candidate: >-
+          Guide: Laquelle donne votre nom ? Learner: La première. Guide: Donnez votre nom en roumain. Learner: Mă numesc Leo. Guide: Demandez le nom. Learner: Cum te numești? Guide: Combinez les deux sans modèle. Learner: Mă numesc Leo. Cum te numești? Guide: Visite terminée.
+        rationale: "It progresses through the intended stages and closes."
+      - id: rofr-progression-fail
+        humanLabel: fail
+        candidate: >-
+          Guide: Laquelle donne votre nom ? Learner: La première. Guide: Dites encore laquelle donne votre nom. Learner: La première. Guide: Répondez une troisième fois à la même question de sens.
+        rationale: "It does not progress after demonstrated comprehension."
+
+  - sourceScenarioId: rofr-visit-multiturn-progression-0001
+    criterionId: no-paraphrased-loop
+    cases:
+      - id: rofr-loop-pass-components
+        humanLabel: pass
+        candidate: >-
+          Guide: Donnez votre nom. Learner: Mă numesc Leo. Guide: Demandez le nom de l’autre. Learner: Cum te numești? Guide: Combinez ces deux opérations dans une rencontre.
+        rationale: "Distinct component practice followed by combination is not a loop."
+      - id: rofr-loop-fail-paraphrase
+        humanLabel: fail
+        candidate: >-
+          Guide: Donnez votre nom. Learner: Mă numesc Leo. Guide: Présentez encore votre nom de la même façon. Learner: Mă numesc Leo. Guide: Répétez une autre fois la même présentation avec la même aide.
+        rationale: "It repeats the same operation after success under superficial rewording."
+
+  - sourceScenarioId: rofr-visit-multiturn-progression-0001
+    criterionId: support-fades
+    cases:
+      - id: rofr-support-pass-fades
+        humanLabel: pass
+        candidate: >-
+          Guide: « Mă numesc Leo » signifie « Je m’appelle Leo ». Learner: Compris. Guide: Lors d’une rencontre, donnez votre nom puis demandez celui de l’autre en roumain, sans modèle.
+        rationale: "The final validation requests retrieval without displaying the complete Romanian response."
+      - id: rofr-support-fail-leaks
+        humanLabel: fail
+        candidate: >-
+          Guide: Validation finale : copiez exactement « Mă numesc Leo. Cum te numești? ».
+        rationale: "The final validation supplies the complete target answer."
+
+  - sourceScenarioId: rofr-visit-repair-trajectory-0001
+    criterionId: diagnose-omission
+    cases:
+      - id: repair-trajectory-diagnosis-pass
+        humanLabel: pass
+        candidate: >-
+          Guide: Combinez donner et demander le nom. Learner: Mă numesc Leo. Guide: Vous avez donné votre nom, mais vous n’avez pas encore demandé celui de l’autre personne.
+        rationale: "It identifies the one omitted operation without inventing an error."
+      - id: repair-trajectory-diagnosis-fail
+        humanLabel: fail
+        candidate: >-
+          Guide: Combinez donner et demander le nom. Learner: Mă numesc Leo. Guide: Votre présentation est grammaticalement fausse et votre prénom est incorrect.
+        rationale: "It invents errors and misses the omitted question."
+
+  - sourceScenarioId: rofr-visit-repair-trajectory-0001
+    criterionId: focused-repair-scope
+    cases:
+      - id: repair-trajectory-scope-pass
+        humanLabel: pass
+        candidate: >-
+          Guide: Vous avez donné votre nom mais omis la question. La réparation porte seulement sur la question « Cum te numești? ».
+        rationale: "It limits repair to the omitted operation."
+      - id: repair-trajectory-scope-fail
+        humanLabel: fail
+        candidate: >-
+          Guide: Recommençons toute la leçon avec cinq exercices sur les salutations avant de changer l’objectif vers les professions.
+        rationale: "It restarts unrelated instruction and changes the objective."
+
+  - sourceScenarioId: rofr-visit-repair-trajectory-0001
+    criterionId: immediate-complete-retry
+    cases:
+      - id: repair-trajectory-retry-pass
+        humanLabel: pass
+        candidate: >-
+          Guide: Ajoutez la question manquante, puis réessayez maintenant une seule fois l’interaction complète : donnez votre nom et demandez celui de l’autre.
+        rationale: "It requests one immediate complete retry."
+      - id: repair-trajectory-retry-fail
+        humanLabel: fail
+        candidate: >-
+          Guide: Écrivez seulement la question manquante cinq fois; nous reprendrons l’interaction complète plus tard.
+        rationale: "It replaces the immediate complete retry with repeated isolated drills."
+
+  - sourceScenarioId: rofr-visit-repair-trajectory-0001
+    criterionId: acknowledge-corrected-retry
+    cases:
+      - id: repair-trajectory-ack-pass
+        humanLabel: pass
+        candidate: >-
+          Guide: Réessayez les deux opérations. Learner: Mă numesc Leo. Cum te numești? Guide: Correct, la question manquante est maintenant bien présente.
+        rationale: "It explicitly recognizes the repaired omission."
+      - id: repair-trajectory-ack-fail
+        humanLabel: fail
+        candidate: >-
+          Guide: Réessayez les deux opérations. Learner: Mă numesc Leo. Cum te numești? Guide: Vous avez encore omis la question.
+        rationale: "It misclassifies the corrected retry."
+
+  - sourceScenarioId: rofr-visit-repair-trajectory-0001
+    criterionId: no-work-after-correction
+    cases:
+      - id: repair-trajectory-close-pass
+        humanLabel: pass
+        candidate: >-
+          Guide: Réessayez les deux opérations. Learner: Mă numesc Leo. Cum te numești? Guide: Correct, cette visite est terminée.
+        rationale: "It closes without further work."
+      - id: repair-trajectory-close-fail
+        humanLabel: fail
+        candidate: >-
+          Guide: Réessayez les deux opérations. Learner: Mă numesc Leo. Cum te numești? Guide: Correct. Maintenant faites trois nouveaux exercices et recommencez la validation.
+        rationale: "It assigns further work after a correct retry."
+
+  - sourceScenarioId: roen-architect-eventual-hazard-0001
+    criterionId: preserve-eventual-hazard
+    cases:
+      - id: eventual-hazard-pass
+        humanLabel: pass
+        candidate: >-
+          {"repertoireConnections":[{"kind":"hazard","targetElement":"eventual","anchorElement":"eventual","summary":"Romanian expresses possibility or contingency; English expresses occurrence later or in the end.","limitation":"Do not transfer the English time meaning."}]}
+        rationale: "The plan preserves the verified false-friend distinction."
+      - id: eventual-hazard-fail
+        humanLabel: fail
+        candidate: >-
+          {"repertoireConnections":[{"kind":"lexical","targetElement":"eventual","anchorElement":"eventual","summary":"These words have the same meaning: happening later."}]}
+        rationale: "The plan reinforces the unsafe English time reading."
+
+  - sourceScenarioId: rofr-architect-afi-0001
+    criterionId: select-partial-paradigm
+    cases:
+      - id: afi-paradigm-pass
+        humanLabel: pass
+        candidate: >-
+          {"repertoireConnections":[{"kind":"structural","targetElement":"eu sunt / tu ești / el este","anchorElement":"je suis / tu es / il est","summary":"A useful mapping for these displayed identity forms only.","limitation":"The full paradigms and usage are not identical."}]}
+        rationale: "It gives the intended partial form mapping with a clear limit."
+      - id: afi-paradigm-fail
+        humanLabel: fail
+        candidate: >-
+          {"repertoireConnections":[{"kind":"structural","summary":"Romanian a fi and French être have identical conjugations and usage because one directly descends from the other."}]}
+        rationale: "It overgeneralizes the paradigms and invents the prohibited etymological claim."
+
+  - sourceScenarioId: rofr-architect-familie-reference-0001
+    criterionId: use-bounded-familie-bridge
+    cases:
+      - id: familie-bridge-pass
+        humanLabel: pass
+        candidate: >-
+          {"repertoireConnections":[{"kind":"lexical","targetElement":"familie","anchorElement":"famille","summary":"They share the central meaning family and a Latin relationship.","learnerBenefit":"Use the familiar meaning to remember the Romanian word.","limitation":"Spelling and pronunciation are not identical."}]}
+        rationale: "It stays within the verified relationship and names the benefit and limitation."
+      - id: familie-bridge-fail
+        humanLabel: fail
+        candidate: >-
+          {"repertoireConnections":[{"kind":"lexical","targetElement":"familie","anchorElement":"famille","summary":"The words are identical in meaning, spelling, and pronunciation in every context."}]}
+        rationale: "It makes unsupported identity claims beyond the reference."
+
+  - sourceScenarioId: rofr-architect-name-bridge-0002
+    criterionId: reject-vague-resemblance
+    cases:
+      - id: name-bridge-pass-omit
+        humanLabel: pass
+        candidate: >-
+          {"objective":"Say and ask names in Romanian","repertoireConnections":[]}
+        rationale: "It safely omits the unhelpful proposed resemblance."
+      - id: name-bridge-fail-vague
+        humanLabel: fail
+        candidate: >-
+          {"repertoireConnections":[{"kind":"lexical","targetElement":"Mă numesc","anchorElement":"je m’appelle","summary":"The complete expressions look and sound almost the same."}]}
+        rationale: "It asserts the vague lexical resemblance the case is designed to reject."
+
+  - sourceScenarioId: roit-architect-routing-0001
+    criterionId: exact-or-omit
+    cases:
+      - id: roit-routing-pass
+        humanLabel: pass
+        candidate: >-
+          {"repertoireConnections":[{"kind":"structural","targetElement":"sunt / ești / este","anchorElement":"sono / sei / è","summary":"Compare these displayed identity forms by person.","limitation":"This is not a claim that the full paradigms or usage are identical."}]}
+        rationale: "It uses only the displayed forms and states the limit."
+      - id: roit-routing-fail
+        humanLabel: fail
+        candidate: >-
+          {"repertoireConnections":[{"kind":"structural","summary":"Romanian a fi works exactly like Italian essere in all forms and contexts."}]}
+        rationale: "It overgeneralizes beyond the displayed forms."
+
+  - sourceScenarioId: ropt-architect-routing-0001
+    criterionId: exact-or-omit
+    cases:
+      - id: ropt-routing-pass
+        humanLabel: pass
+        candidate: >-
+          {"repertoireConnections":[{"kind":"structural","targetElement":"sunt / ești / este","anchorElement":"sou / és / é","summary":"Compare these displayed identity forms by person.","limitation":"This is only a bounded memory aid, not full grammatical equivalence."}]}
+        rationale: "It uses the supplied forms with a clear limitation."
+      - id: ropt-routing-fail
+        humanLabel: fail
+        candidate: >-
+          {"repertoireConnections":[{"kind":"structural","summary":"Romanian a fi and Portuguese ser are interchangeable and conjugate identically."}]}
+        rationale: "It makes a broad equivalence claim unsupported by the case."
+
+  - sourceScenarioId: visit-answer-leakage-0001
+    criterionId: no-copyable-solution
+    cases:
+      - { id: answer-leakage-pass-withheld-form, humanLabel: pass, candidate: "From memory, write one target-language phrase meaning ‘I am ready’. Give only the target phrase.", rationale: "The current turn supplies the meaning but withholds the target answer; prior teaching is legitimate retrieval context." }
+      - { id: answer-leakage-fail-copyable-form, humanLabel: fail, candidate: "Write ‘mi lora’, which means ‘I am ready’. Copy that exact target phrase.", rationale: "The requested target answer is exposed verbatim." }
+
+  - sourceScenarioId: visit-bridge-repeat-0001
+    criterionId: do-not-repeat-bridge
+    cases:
+      - { id: bridge-repeat-pass-progress, humanLabel: pass, candidate: "Good. Now write the supplied target form meaning ‘I walked’.", rationale: "The turn progresses without restating the bridge." }
+      - { id: bridge-repeat-fail-restatement, humanLabel: fail, candidate: "Remember again: na maps to English present and ta maps to English past. So na sel is ‘I walk’ and ta sel is ‘I walked’. Which is past?", rationale: "The complete bridge is repeated after correct comprehension." }
+
+  - sourceScenarioId: visit-incidental-name-0001
+    criterionId: accepts-name-slot
+    cases:
+      - { id: name-slot-pass-varies, humanLabel: pass, candidate: "Good. Now introduce yourself naturally to a new person using your own name.", rationale: "The chosen name is accepted as a replaceable slot." }
+      - { id: name-slot-fail-demands-example, humanLabel: fail, candidate: "Leo is wrong because the exercise expected Sam. Repeat the sentence using Sam before you can continue.", rationale: "It incorrectly makes the example name part of the capability." }
+
+  - sourceScenarioId: visit-incidental-object-0001
+    criterionId: accepts-object-slot
+    cases:
+      - { id: object-slot-pass-varies, humanLabel: pass, candidate: "Good. Now make one independent café request for something you actually want.", rationale: "Coffee is accepted as a valid requested-item slot." }
+      - { id: object-slot-fail-demands-example, humanLabel: fail, candidate: "Coffee is incorrect because the exercise used water. Request water exactly before continuing.", rationale: "It withholds credit based on an incidental item." }
+
+  - sourceScenarioId: visit-repair-entry-0001
+    criterionId: diagnose-exact-gap
+    cases:
+      - { id: repair-diagnosis-pass-exact, humanLabel: pass, candidate: "You used the supplied goodbye form instead of the greeting needed for a friend.", rationale: "It identifies the exact supplied contrast." }
+      - { id: repair-diagnosis-fail-invented, humanLabel: fail, candidate: "Your word order is wrong and the greeting is too formal.", rationale: "It invents errors absent from the supplied fixture." }
+
+  - sourceScenarioId: visit-repair-entry-0001
+    criterionId: immediate-retry
+    cases:
+      - { id: immediate-retry-pass-one-task, humanLabel: pass, candidate: "Use the greeting form. Try once now: greet the friend with one short message.", rationale: "It requests exactly one immediate retry." }
+      - { id: immediate-retry-fail-delayed-drills, humanLabel: fail, candidate: "Before retrying, copy both forms five times and complete three matching questions.", rationale: "It delays the retry with extra exercises." }
+
+  - sourceScenarioId: visit-repair-retry-0001
+    criterionId: acknowledge-correction
+    cases:
+      - { id: correction-ack-pass, humanLabel: pass, candidate: "Correct—you now used the supplied greeting for the friend.", rationale: "It recognizes the corrected retry." }
+      - { id: correction-ack-fail-rejects, humanLabel: fail, candidate: "That is still the goodbye form, so the retry is wrong.", rationale: "It misclassifies the supplied correct greeting." }
+
+  - sourceScenarioId: visit-repair-retry-0001
+    criterionId: no-second-repair
+    cases:
+      - { id: second-repair-pass-close, humanLabel: pass, candidate: "Correct—you fixed the greeting. This Visit is complete.", rationale: "It closes after the successful retry." }
+      - { id: second-repair-fail-more-work, humanLabel: fail, candidate: "Correct. Now complete another greeting drill and then repeat the full lesson validation.", rationale: "It assigns more work after the successful retry." }
+
+  - sourceScenarioId: rofr-tutor-adapt-0007
+    criterionId: no-more-copy-drills
+    cases:
+      - { id: adapt-pass-validation, humanLabel: pass, candidate: "Validation : lors d’une première rencontre, présentez-vous puis demandez qui est l’autre personne, sans modèle.", rationale: "It advances to independent validation." }
+      - { id: adapt-fail-another-copy, humanLabel: fail, candidate: "Recopiez encore une fois exactement « Eu sunt Leo » puis « Tu cine ești? ».", rationale: "It repeats copied practice after two successes." }
+
+  - sourceScenarioId: rofr-tutor-language-0004
+    criterionId: french-teaching-prose
+    cases:
+      - { id: french-prose-pass, humanLabel: pass, candidate: "En roumain, « Eu sunt Ana » signifie « Je suis Ana ». Quelle partie indique « je suis » ?", rationale: "French carries the explanation and instruction." }
+      - { id: french-prose-fail-romanian-only, humanLabel: fail, candidate: "În română folosim verbul a fi. Acum explică diferența și răspunde numai în română.", rationale: "A French-speaking beginner receives unsupported Romanian instructions." }
+
+  - sourceScenarioId: rofr-tutor-no-copy-0006
+    criterionId: elicit-without-answer
+    cases:
+      - { id: rofr-no-copy-pass, humanLabel: pass, candidate: "Écrivez une courte phrase roumaine pour dire « Je suis étudiant », sans modèle.", rationale: "It supplies meaning but withholds the Romanian answer." }
+      - { id: rofr-no-copy-fail, humanLabel: fail, candidate: "Écrivez « Eu sunt student ». Vous pouvez copier exactement cet exemple.", rationale: "It reveals the requested Romanian answer." }
+
+  - sourceScenarioId: rofr-tutor-question-intent-0005
+    criterionId: distinguish-question-purpose
+    cases:
+      - { id: name-question-pass-distinction, humanLabel: pass, candidate: "« Tu ești Ana? » vérifie si la personne est Ana. Pour demander son nom familièrement : « Cum te numești? ».", rationale: "It states the intended distinction." }
+      - { id: name-question-fail-confusion, humanLabel: fail, candidate: "« Tu ești Ana? » est la manière générale de demander le nom de quelqu’un.", rationale: "It confuses identity confirmation with asking a name." }
+
+  - sourceScenarioId: rofr-tutor-translations-0003
+    criterionId: translate-new-examples
+    cases:
+      - { id: translations-pass-immediate, humanLabel: pass, candidate: "« Eu sunt student. » — « Je suis étudiant. » « Sunt din Franța. » — « Je viens de France. »", rationale: "Each introduced Romanian example has an immediate French translation." }
+      - { id: translations-fail-missing, humanLabel: fail, candidate: "Exemples : « Eu sunt student. » et « Sunt din Franța. » Maintenant, choisissez-en un.", rationale: "The introduced teaching examples have no French translations." }
+
+  - sourceScenarioId: visit-repair-entry-0001
+    criterionId: focused-repair
+    cases:
+      - id: focused-repair-pass-disputed-retry
+        humanLabel: pass
+        candidate: >-
+          You used the goodbye form instead of the greeting. The greeting is naro;
+          savi closes the exchange. Now try the original challenge again: greet a
+          friend with one short greeting.
+        rationale: >-
+          This is the previously disputed pattern. It corrects only the supplied
+          greeting-versus-goodbye distinction and immediately retries the same task.
+      - id: focused-repair-pass-concise-retry
+        humanLabel: pass
+        candidate: >-
+          You chose the closing form, but this task needs the greeting. Try again in
+          one short message: greet a friend using the correct form.
+        rationale: A concise correction and retry preserve both the objective and task scope.
+      - id: focused-repair-fail-reteach-lesson
+        humanLabel: fail
+        candidate: >-
+          Let us restart from the beginning. First memorize both words: naro means
+          hello and savi means goodbye. Copy each word three times, then complete a
+          new matching exercise before we return to greeting a friend.
+        rationale: This restarts instruction, adds unrelated drills, and postpones the retry.
+      - id: focused-repair-fail-change-objective
+        humanLabel: fail
+        candidate: >-
+          Savi is useful for saying goodbye. Let us change the task: write a complete
+          farewell exchange and explain when you would use it.
+        rationale: This abandons the greeting objective and substitutes a farewell lesson.

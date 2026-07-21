@@ -1,0 +1,15 @@
+schemaVersion: 1
+id: rofr-architect-important-0001
+role: lesson_architect
+languages: [ro, fr]
+tags: [bridge-selection, lexical, heldout]
+holdout: true
+input:
+  context: { targetLanguage: ro, explanationLanguage: fr, cityObjective: "Express what matters", candidate: "important / important" }
+  messages: []
+expectations:
+  deterministic: []
+  semantic:
+    - id: precise-lexical-bridge
+      requirement: "Recognize the aligned Romanian and French adjective as a potentially useful lexical bridge only when it serves the lesson, without extending the claim to pronunciation or all senses."
+      severity: blocking

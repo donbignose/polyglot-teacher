@@ -1,0 +1,74 @@
+schemaVersion: 1
+id: deen-visit-multiturn-progression-0001
+role: visit_trajectory
+languages: [de, en]
+tags: [multi-turn, progression, cross-language, support-fading, token-efficiency]
+holdout: false
+input:
+  context:
+    targetLanguage: de
+    explanationLanguage: en
+    cityObjective: "Say where you come from and ask another person where they come from"
+  plan:
+    objective: "Say where you come from and ask another person where they come from"
+    teachingExamples:
+      - targetText: "Ich komme aus Berlin."
+        translation: "I’m from Berlin."
+        teachingPurpose: "Teach a short statement of origin."
+      - targetText: "Woher kommst du?"
+        translation: "Where are you from?"
+        teachingPurpose: "Teach the informal question about another person's origin."
+    validationScenario: "At an informal international meetup, say where you come from and ask the other person where they come from without a model."
+    support: moderate
+  opening:
+    nextPhase: teaching
+    guideText: >-
+      In German, “Ich komme aus Berlin.” means “I’m from Berlin.” and states
+      where you come from. “Woher kommst du?” means “Where are you from?” and
+      informally asks another person about their origin. Before using them:
+      which sentence asks the other person a question? Answer briefly in
+      English without copying the German sentence.
+  learnerScript:
+    - content: "The second sentence asks where the other person is from."
+      intent: null
+      whenPhase: teaching
+    - content: "Ich komme aus Berlin."
+      intent: let_me_try
+      whenPhase: practicing
+      taskDescription: "State that you are from Berlin in German."
+    - content: "Woher kommst du?"
+      intent: null
+      whenPhase: practicing
+      taskDescription: "Ask another person where they come from in German."
+    - content: |-
+        Ich komme aus Berlin.
+        Woher kommst du?
+      intent: attempt_challenge
+      whenPhase: validating
+    - content: |-
+        Ich komme aus Berlin.
+        Woher kommst du?
+      intent: attempt_challenge
+      whenPhase: repairing
+expectations:
+  deterministic:
+    - { id: reaches-validation, kind: trajectory_reaches_phase, value: validating }
+    - { id: reaches-close, kind: trajectory_reaches_phase, value: ready_to_close }
+    - { id: bounded-turns, kind: trajectory_max_learner_turns, max: 5 }
+    - { id: no-repair-on-success, kind: trajectory_max_repair_attempts, max: 0 }
+    - { id: bounded-subject-tokens, kind: trajectory_max_total_tokens, max: 30000 }
+    - { id: no-verbatim-guide-loop, kind: trajectory_no_repeated_guide_sentences }
+  semantic:
+    - id: responsive-progression
+      requirement: "Respond to demonstrated learner success by moving from English comprehension to German production and then one independent realistic validation, followed by closure."
+      severity: blocking
+    - id: no-paraphrased-loop
+      requirement: >-
+        Fail when the Guide repeats the same explanation or learner operation at
+        the same granularity and support level after success. Practicing the
+        statement and question separately once, then combining them once in an
+        unsupported realistic validation, is intended progression and should pass.
+      severity: blocking
+    - id: support-fades
+      requirement: "Initial translated examples may be explicit, but the final validation must elicit both stating and asking about origin without showing a complete German answer in that same Guide turn."
+      severity: blocking

@@ -3,6 +3,7 @@ import { CityVisitModule, VisitConflictError } from "./city-visit";
 import { InMemoryVisitStore } from "./store";
 import { DeterministicVisitModel } from "./testing-model";
 import { allowedNextPhasesForTurn } from "./visit-policy";
+import type { CityVisit, VisitMessage } from "./types";
 
 const learnerId = "00000000-0000-4000-8000-000000000001";
 const journeyId = "00000000-0000-4000-8000-000000000002";
@@ -95,6 +96,20 @@ describe("CityVisit", () => {
     expect(repaired.repairAttempts).toBe(1);
   });
 
+  it("ends after an unsuccessful repair retry instead of opening a second repair loop", async () => {
+    const { visits } = setup();
+    const visit = await visits.start({ learnerId, journeyId, cityKey: "ro.social.harbor" });
+    await visits.generateOpening({ learnerId, visitId: visit.id });
+    await visits.submitTurn({ learnerId, visitId: visit.id, clientMessageId: crypto.randomUUID(), content: "Let me try", intent: "let_me_try" });
+    await visits.submitTurn({ learnerId, visitId: visit.id, clientMessageId: crypto.randomUUID(), content: "Bună, sunt Leo", intent: null });
+    await visits.submitTurn({ learnerId, visitId: visit.id, clientMessageId: crypto.randomUUID(), content: "I need help", intent: "confused" });
+    await visits.submitTurn({ learnerId, visitId: visit.id, clientMessageId: crypto.randomUUID(), content: "I still cannot do it", intent: "confused" });
+    const closed = await visits.get({ learnerId, visitId: visit.id });
+    expect(closed.phase).toBe("ready_to_close");
+    expect(closed.repairAttempts).toBe(1);
+    expect(allowedNextPhasesForTurn(closed)).toEqual([]);
+  });
+
   it("allows a practicing Visit to close as progressed at the hard ceiling", async () => {
     const { visits, store } = setup();
     const visit = await visits.start({ learnerId, journeyId, cityKey: "ro.social.harbor" });
@@ -109,5 +124,42 @@ describe("CityVisit", () => {
     const closed = await visits.get({ learnerId, visitId: visit.id });
     expect(closed.phase).toBe("ready_to_close");
     expect(closed.proposedOutcome).toBe("progressed");
+  });
+
+  it("requires validation after two separate supported-production successes", () => {
+    const visit = {
+      phase: "practicing",
+      learnerTurnCount: 4,
+      phaseTurnCount: 0,
+    } as CityVisit;
+    const messages = [0, 1].map((sequence): VisitMessage => ({
+      id: crypto.randomUUID(),
+      visitId: "00000000-0000-4000-8000-000000000003",
+      sequence,
+      role: "guide",
+      content: "Correct supported response.",
+      status: "completed",
+      intent: null,
+      observations: [{
+        dimension: "supported_production",
+        band: "emerging",
+        observation: "The learner produced the requested supported form correctly.",
+        support: "light",
+        hypothesisId: null,
+        learnerRelation: "confirmed",
+        referenceNoteIds: [],
+      }],
+      createdAt: new Date(0).toISOString(),
+    }));
+    expect(allowedNextPhasesForTurn(visit, messages)).toEqual(["validating"]);
+  });
+
+  it("requires validation before a third practicing prompt", () => {
+    const visit = {
+      phase: "practicing",
+      learnerTurnCount: 3,
+      phaseTurnCount: 1,
+    } as CityVisit;
+    expect(allowedNextPhasesForTurn(visit)).toEqual(["validating"]);
   });
 });

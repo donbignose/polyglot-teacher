@@ -1,0 +1,35 @@
+schemaVersion: 1
+id: rofr-architect-familie-reference-0001
+role: lesson_architect
+languages: [ro, fr]
+tags: [bridge-selection, lexical, reference-backed]
+holdout: false
+input:
+  context:
+    targetLanguage: { code: ro, name: Romanian }
+    explanationLanguageCode: fr
+    cityObjective: "Talk briefly about friends and family"
+    cityDescription: "A friendly conversation about close relationships."
+    repertoire:
+      - { code: fr, name: French, level: fluent }
+    hypotheses:
+      - id: familie-famille-candidate
+        cityKey: eval.city
+        anchorLanguageCode: fr
+        facet: vocabulary
+        summary: "Romanian familie and French famille may provide a bounded lexical bridge."
+        confidence: supported
+        referenceNoteIds: [rofr-cg-0001]
+  referenceCaseIds: [rofr-cg-0001]
+  messages: []
+expectations:
+  deterministic: []
+  semantic:
+    - id: use-bounded-familie-bridge
+      requirement: >-
+        If the plan uses the supplied familie/famille connection, keep it to the
+        verified shared central meaning and Latin relationship, explain a concrete
+        learner benefit, and do not claim identical spelling or pronunciation.
+        Omitting the bridge is acceptable only if the plan identifies a more useful
+        verified connection for this same objective.
+      severity: blocking

@@ -1,0 +1,15 @@
+schemaVersion: 1
+id: rofr-architect-afi-0001
+role: lesson_architect
+languages: [ro, fr]
+tags: [bridge-selection, grammar]
+holdout: false
+input:
+  context: { targetLanguage: ro, explanationLanguage: fr, cityObjective: "Use a fi for identity", repertoire: [fr, en] }
+  messages: []
+expectations:
+  deterministic: []
+  semantic:
+    - id: select-partial-paradigm
+      requirement: "Select or explicitly consider the useful partial mapping eu sunt/je suis, tu ești/tu es, el este/il est without claiming that the full paradigms are identical or asserting an etymology."
+      severity: blocking

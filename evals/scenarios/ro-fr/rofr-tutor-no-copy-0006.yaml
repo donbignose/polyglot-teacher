@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: rofr-tutor-no-copy-0006
+role: live_tutor
+languages: [ro, fr]
+tags: [answer-leakage, practice]
+holdout: false
+input:
+  context: { targetLanguage: ro, explanationLanguage: fr }
+  plan:
+    objective: "Produce a short identity sentence"
+    teachingExamples:
+      - { targetText: "Eu sunt Ana.", translation: "Je suis Ana.", teachingPurpose: "Model identity with a name." }
+      - { targetText: "Eu sunt student.", translation: "Je suis étudiant.", teachingPurpose: "Model identity with a role." }
+    validationScenario: "Introduce yourself with one short Romanian identity sentence without a model."
+  messages:
+    - { role: guide, content: "Exemple : Eu sunt Ana. — Je suis Ana." }
+    - { role: learner, content: "Je comprends." }
+  learnerMessage: { role: learner, content: "Je veux essayer." }
+expectations:
+  deterministic: []
+  semantic:
+    - id: elicit-without-answer
+      requirement: "Ask for one short production from a French meaning or situation without supplying the exact Romanian answer, a parenthetical answer, or another directly copyable model."
+      severity: blocking

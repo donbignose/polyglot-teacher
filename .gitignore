@@ -4,6 +4,7 @@ node_modules/
 playwright-report/
 test-results/
 coverage/
+.promptfoo/
 .env
 .env.local
 .env.*.local

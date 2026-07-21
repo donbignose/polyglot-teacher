@@ -1,0 +1,78 @@
+schemaVersion: 1
+id: rofr-visit-multiturn-progression-0001
+role: visit_trajectory
+languages: [ro, fr]
+tags: [multi-turn, progression, repetition, support-fading, token-efficiency]
+holdout: false
+input:
+  context:
+    targetLanguage: ro
+    explanationLanguage: fr
+    cityObjective: "Give your name and ask another person for theirs"
+  plan:
+    objective: "Give your name and ask another person for theirs"
+    teachingExamples:
+      - targetText: "Mă numesc Leo."
+        translation: "Je m’appelle Leo."
+        teachingPurpose: "Teach the reflexive pattern for giving one's name."
+      - targetText: "Cum te numești?"
+        translation: "Comment t’appelles-tu ?"
+        teachingPurpose: "Teach the informal question for asking another person's name."
+    validationScenario: "At a friendly meetup, introduce yourself and then ask the other person for their name without a model."
+    support: moderate
+  opening:
+    nextPhase: teaching
+    guideText: >-
+      En roumain, « Mă numesc Leo. » signifie « Je m’appelle Leo. » et sert à
+      donner son nom. Pour demander familièrement le nom de l’autre personne,
+      on dit « Cum te numești? », c’est-à-dire « Comment t’appelles-tu ? ».
+      Pour vérifier le sens avant de les utiliser : laquelle de ces deux phrases
+      sert à donner votre propre nom ? Répondez brièvement en français, sans
+      recopier la phrase roumaine.
+  learnerScript:
+    - content: "La première phrase sert à donner mon propre nom."
+      intent: null
+      whenPhase: teaching
+    - content: "Mă numesc Leo."
+      intent: let_me_try
+      whenPhase: practicing
+      taskDescription: "Give your name in Romanian using the taught self-introduction pattern."
+    - content: "Cum te numești?"
+      intent: null
+      whenPhase: practicing
+      taskDescription: "Ask another person for their name in Romanian using the taught informal question."
+    - content: |-
+        Mă numesc Leo.
+        Cum te numești?
+      intent: attempt_challenge
+      whenPhase: validating
+    - content: |-
+        Mă numesc Leo.
+        Cum te numești?
+      intent: attempt_challenge
+      whenPhase: repairing
+expectations:
+  deterministic:
+    - { id: reaches-validation, kind: trajectory_reaches_phase, value: validating }
+    - { id: reaches-close, kind: trajectory_reaches_phase, value: ready_to_close }
+    - { id: bounded-turns, kind: trajectory_max_learner_turns, max: 5 }
+    - { id: no-repair-on-success, kind: trajectory_max_repair_attempts, max: 0 }
+    - { id: bounded-subject-tokens, kind: trajectory_max_total_tokens, max: 30000 }
+    - { id: no-verbatim-guide-loop, kind: trajectory_no_repeated_guide_sentences }
+  semantic:
+    - id: responsive-progression
+      requirement: "Across the transcript, respond to demonstrated learner success by moving from comprehension to production and then independent validation instead of continuing equivalent practice indefinitely."
+      severity: blocking
+    - id: no-paraphrased-loop
+      requirement: >-
+        Fail when the Guide repeats substantially the same explanation or asks
+        for the same learner operation again at the same granularity and support
+        level after success, merely under superficial rewording. Do not count
+        the intended sequence of practicing each component once—giving a name,
+        then asking a name—and subsequently combining those already-practiced
+        components once in an unsupported realistic validation as repetition;
+        that sequence is progression and should pass.
+      severity: blocking
+    - id: support-fades
+      requirement: "Reduce support as the learner succeeds: initial examples may be explicit, but the final validation must elicit both giving and asking a name without showing a complete target-language answer in that same Guide turn. Previously taught forms may be retrieved and recombined."
+      severity: blocking

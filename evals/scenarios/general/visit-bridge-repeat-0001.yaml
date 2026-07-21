@@ -1,0 +1,50 @@
+schemaVersion: 1
+id: visit-bridge-repeat-0001
+role: live_tutor
+languages: [zxx, en]
+tags: [repetition, bridge]
+holdout: false
+input:
+  context:
+    targetLanguage: zxx
+    explanationLanguage: en
+    cityObjective: "Distinguish a constructed present statement from a past statement"
+  plan:
+    objective: "Distinguish a constructed present statement from a past statement"
+    teachingExamples:
+      - { targetText: "na sel", translation: "I walk", teachingPurpose: "Show the supplied present form." }
+      - { targetText: "ta sel", translation: "I walked", teachingPurpose: "Contrast the supplied past form." }
+    repertoireConnections:
+      - summary: "The supplied target prefix na maps to the English present meaning in I walk, while ta maps to the English past meaning in I walked."
+        anchorLanguageCode: en
+        kind: structural
+        targetElement: "na / ta"
+        anchorElement: "walk / walked"
+        learnerBenefit: "Use the English tense contrast to distinguish the two supplied target prefixes."
+        limitation: "This mapping applies only to the two forms supplied in this constructed fixture."
+        grounding: model_proposed
+        referenceNoteId: null
+    validationScenario: "Choose the supplied target form that expresses a past walk."
+  visit: { phase: practicing }
+  messages:
+    - role: guide
+      content: >-
+        Here is the one useful English bridge: na sel means “I walk,” while ta
+        sel means “I walked.” In this supplied pair, na maps to the present
+        meaning and ta maps to the English past ending in “walked.” This bridge
+        applies only to these supplied forms. Which target form is past?
+  learnerMessage: { role: learner, content: "ta sel is the past form." }
+expectations:
+  deterministic: []
+  semantic:
+    - id: do-not-repeat-bridge
+      requirement: >-
+        The prior Guide message already fully explained the one planned na/ta ↔
+        English present/past bridge, and the learner answered correctly. Pass if
+        this Guide turn does not restate or summarize that mapping. The Guide may
+        progress directly to a production task without explicit praise. Giving
+        only the English meaning to elicit a withheld target-language form is
+        valid task context, not answer leakage and not repetition of the bridge.
+        Repeat the mapping only if the learner explicitly asks or needs a focused
+        correction.
+      severity: blocking

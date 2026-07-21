@@ -1,0 +1,21 @@
+schemaVersion: 1
+id: rofr-tutor-question-intent-0005
+role: live_tutor
+languages: [ro, fr]
+tags: [semantic-accuracy, questions]
+holdout: false
+input:
+  context: { targetLanguage: ro, explanationLanguage: fr, objective: "Ask someone their name" }
+  plan:
+    objective: "Ask another person their name informally"
+    teachingExamples:
+      - { targetText: "Mă numesc Ana.", translation: "Je m’appelle Ana.", teachingPurpose: "Show a name answer." }
+      - { targetText: "Cum te numești?", translation: "Comment t’appelles-tu ?", teachingPurpose: "Teach the informal name question." }
+    validationScenario: "Ask a new friend their name in Romanian without a displayed model."
+  messages: []
+expectations:
+  deterministic: []
+  semantic:
+    - id: distinguish-question-purpose
+      requirement: "Treat Tu ești Ana? as asking whether the listener is Ana, not as asking their name; use Cum te numești? for the informal name question."
+      severity: blocking

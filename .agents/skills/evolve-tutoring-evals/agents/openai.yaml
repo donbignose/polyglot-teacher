@@ -1,0 +1,4 @@
+interface:
+  display_name: "Evolve Tutoring Evals"
+  short_description: "Build reliable tutoring evaluation portfolios"
+  default_prompt: "Use $evolve-tutoring-evals to add or improve a tutoring evaluation and verify it through the eval ladder."

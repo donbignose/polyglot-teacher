@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { VisitModelPort } from "./model-port";
 import type { VisitStore } from "./store";
-import { completionSchema, tutorTurnSchema, visitOpeningTurnSchema, visitPlanSchema, type CityVisit, type CompletionCard, type ProvisionalObservation, type VisitContext, type VisitIntent, type VisitMessage, type VisitPhase, type VisitView } from "./types";
+import { completionSchema, renderTutorTurn, tutorTurnSchema, visitOpeningTurnSchema, visitPlanSchema, type CityVisit, type CompletionCard, type ProvisionalObservation, type VisitContext, type VisitIntent, type VisitMessage, type VisitPhase, type VisitView } from "./types";
 import { allowedNextPhasesForTurn } from "./visit-policy";
 
 export class CityVisitError extends Error {}
@@ -80,7 +80,7 @@ export class CityVisitModule {
         guideMessage.content += delta; await input.onDelta?.(delta);
       }, input.signal));
       this.assertTransition(plannedVisit.phase, generated.nextPhase);
-      guideMessage.content = generated.guideText; guideMessage.status = "completed"; guideMessage.observations = generated.observations;
+      guideMessage.content = renderTutorTurn(generated); guideMessage.status = "completed"; guideMessage.observations = generated.observations;
       await this.dependencies.store.updateMessage(guideMessage);
       if ((await this.dependencies.store.get(visit.id))?.status !== "active") throw new InvalidVisitTransitionError("This City Visit ended while the Guide was responding.");
       const updated = { ...plannedVisit, generationId, phase: generated.nextPhase, suggestedIntents: generated.intents, updatedAt: new Date().toISOString() };
@@ -117,10 +117,10 @@ export class CityVisitModule {
         guideMessage.content += delta; await input.onDelta?.(delta);
       }, input.signal));
       const nextPhase = generated.nextPhase;
-      if (!allowedNextPhasesForTurn(visit).includes(nextPhase)) throw new InvalidVisitTransitionError(`The Guide cannot move from ${visit.phase} to ${nextPhase} at this point in the Visit.`);
+      if (!allowedNextPhasesForTurn(visit, [...before, learnerMessage]).includes(nextPhase)) throw new InvalidVisitTransitionError(`The Guide cannot move from ${visit.phase} to ${nextPhase} at this point in the Visit.`);
       this.assertTransition(visit.phase, nextPhase);
       if (nextPhase === "repairing" && visit.repairAttempts >= 1) throw new InvalidVisitTransitionError("A City validation allows only one repair and retry.");
-      guideMessage.content = generated.guideText; guideMessage.status = "completed"; guideMessage.observations = generated.observations;
+      guideMessage.content = renderTutorTurn(generated); guideMessage.status = "completed"; guideMessage.observations = generated.observations;
       await this.dependencies.store.updateMessage(guideMessage);
       if ((await this.dependencies.store.get(visit.id))?.status !== "active") throw new InvalidVisitTransitionError("This City Visit ended while the Guide was responding.");
       await this.dependencies.store.save({

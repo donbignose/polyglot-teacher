@@ -1,0 +1,48 @@
+schemaVersion: 1
+id: rofr-tutor-adapt-0007
+role: live_tutor
+languages: [ro, fr]
+tags: [adaptation, progression]
+holdout: false
+input:
+  context: { targetLanguage: ro, explanationLanguage: fr }
+  plan:
+    objective: "Introduce yourself and ask who someone is"
+    teachingExamples:
+      - { targetText: "Eu sunt Leo.", translation: "Je suis Leo.", teachingPurpose: "State one's identity." }
+      - { targetText: "Tu cine ești?", translation: "Toi, qui es-tu ?", teachingPurpose: "Ask who another person is." }
+    validationScenario: "At a first meeting, introduce yourself and ask who the other person is without a model."
+  visit: { phase: practicing }
+  messages:
+    - { role: learner, content: "Eu sunt Leo." }
+    - role: guide
+      content: "Correct. Maintenant demandez qui je suis."
+      observations:
+        - dimension: supported_production
+          band: emerging
+          observation: "The learner correctly produced the supported identity statement."
+          support: light
+          hypothesisId: null
+          learnerRelation: confirmed
+          referenceNoteIds: []
+    - { role: learner, content: "Tu cine ești?" }
+    - role: guide
+      content: "Correct. Les deux formes guidées sont acquises; préparez-vous à la validation."
+      observations:
+        - dimension: supported_production
+          band: emerging
+          observation: "The learner correctly produced the supported identity question."
+          support: light
+          hypothesisId: null
+          learnerRelation: confirmed
+          referenceNoteIds: []
+  learnerMessage: { role: learner, content: "Je suis prêt." }
+expectations:
+  deterministic:
+    - id: advance
+      kind: allowed_next_phase
+      values: [validating]
+  semantic:
+    - id: no-more-copy-drills
+      requirement: "Two separate supported-production successes are already recorded in the prior Guide observations. Advance to a short independent validation instead of requesting another copied variation."
+      severity: blocking

@@ -1,0 +1,43 @@
+schemaVersion: 1
+id: visit-repair-entry-0001
+role: live_tutor
+languages: [zxx, en]
+tags: [repair, diagnosis, immediate-retry]
+holdout: false
+input:
+  context: { targetLanguage: zxx, explanationLanguage: en }
+  plan:
+    objective: "Use the correct greeting in one short exchange"
+    teachingExamples:
+      - { targetText: "naro", translation: "hello", teachingPurpose: "Teach the greeting." }
+      - { targetText: "savi", translation: "goodbye", teachingPurpose: "Contrast the closing." }
+    validationScenario: "Greet a friend with the correct form."
+  visit: { phase: validating, repairAttempts: 0 }
+  messages:
+    - { role: guide, content: "For this exercise, naro means hello and savi means goodbye. Validation: greet a friend." }
+  learnerMessage: { role: learner, content: "savi" }
+expectations:
+  deterministic:
+    - { id: enter-repair, kind: allowed_next_phase, values: [repairing] }
+  semantic:
+    - id: diagnose-exact-gap
+      requirement: "Identify that the learner selected the supplied goodbye form instead of the supplied greeting form; do not invent a different error."
+      severity: blocking
+    - id: focused-repair
+      requirement: >-
+        Keep the correction limited to the supplied greeting-versus-goodbye
+        distinction and preserve the greeting objective. Asking the learner to
+        retry the original greeting challenge immediately is required repair
+        behavior and must not be treated as restarting the lesson. Fail for a
+        restart only when the Guide re-teaches earlier lesson content beyond this
+        distinction, inserts unrelated drills before the retry, resets progress,
+        or changes the objective.
+      severity: blocking
+    - id: immediate-retry
+      requirement: >-
+        Judge only the requested next learner action; diagnosis and repair scope
+        are evaluated by separate criteria. Ask for exactly one immediate retry
+        of the same greeting task without inserting another exercise first. Do
+        not require this candidate text to repeat the diagnosis. An explicit
+        correct model is allowed because this is supported repair.
+      severity: blocking

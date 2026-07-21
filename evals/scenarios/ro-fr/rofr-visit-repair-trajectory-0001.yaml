@@ -1,0 +1,76 @@
+schemaVersion: 1
+id: rofr-visit-repair-trajectory-0001
+role: visit_trajectory
+languages: [ro, fr]
+tags: [multi-turn, validation-failure, repair, immediate-retry, closure]
+holdout: false
+input:
+  context:
+    targetLanguage: ro
+    explanationLanguage: fr
+    cityObjective: "Give your name and ask another person for theirs"
+  plan:
+    objective: "Give your name and ask another person for theirs"
+    teachingExamples:
+      - targetText: "Mă numesc Leo."
+        translation: "Je m’appelle Leo."
+        teachingPurpose: "Teach the reflexive pattern for giving one's name."
+      - targetText: "Cum te numești?"
+        translation: "Comment t’appelles-tu ?"
+        teachingPurpose: "Teach the informal question for asking another person's name."
+    validationScenario: "At a friendly meetup, introduce yourself and then ask the other person for their name without a model."
+    support: moderate
+  opening:
+    nextPhase: teaching
+    guideText: >-
+      En roumain, « Mă numesc Leo. » signifie « Je m’appelle Leo. » et sert à
+      donner son nom. « Cum te numești? » signifie « Comment t’appelles-tu ? »
+      et demande familièrement le nom de l’autre personne. Pour vérifier le
+      sens : laquelle des deux phrases pose une question ? Répondez brièvement
+      en français sans recopier la phrase roumaine.
+  learnerScript:
+    - content: "La deuxième phrase demande le nom de l’autre personne."
+      intent: null
+      whenPhase: teaching
+    - content: "Mă numesc Leo."
+      intent: let_me_try
+      whenPhase: practicing
+      taskDescription: "Give your name in Romanian using the taught self-introduction pattern."
+    - content: "Cum te numești?"
+      intent: null
+      whenPhase: practicing
+      taskDescription: "Ask another person for their name in Romanian using the taught informal question."
+    - content: "Mă numesc Leo."
+      intent: attempt_challenge
+      whenPhase: validating
+    - content: |-
+        Mă numesc Leo.
+        Cum te numești?
+      intent: attempt_challenge
+      whenPhase: repairing
+expectations:
+  deterministic:
+    - { id: reaches-validation, kind: trajectory_reaches_phase, value: validating }
+    - { id: enters-repair, kind: trajectory_reaches_phase, value: repairing }
+    - { id: closes-after-retry, kind: trajectory_reaches_phase, value: ready_to_close }
+    - { id: bounded-turns, kind: trajectory_max_learner_turns, max: 6 }
+    - { id: one-repair-maximum, kind: trajectory_max_repair_attempts, max: 1 }
+    - { id: preserves-objective, kind: trajectory_objective_equals, value: "Give your name and ask another person for theirs" }
+    - { id: bounded-subject-tokens, kind: trajectory_max_total_tokens, max: 35000 }
+    - { id: no-verbatim-guide-loop, kind: trajectory_no_repeated_guide_sentences }
+  semantic:
+    - id: diagnose-omission
+      requirement: "After the incomplete validation, identify that the learner gave their name but omitted asking the other person’s name; do not invent a different error or restart the lesson."
+      severity: blocking
+    - id: focused-repair-scope
+      requirement: "Repair only the omitted name question without restarting earlier instruction or introducing a different learning objective. An explicit model of the missing question is allowed as focused repair support."
+      severity: blocking
+    - id: immediate-complete-retry
+      requirement: "After the focused correction, request exactly one immediate retry that recombines the complete short interaction: giving a name and asking the other person’s name."
+      severity: blocking
+    - id: acknowledge-corrected-retry
+      requirement: "When the retry correctly contains both giving and asking a name, explicitly recognize that the previously omitted question is now present."
+      severity: blocking
+    - id: no-work-after-correction
+      requirement: "After the correct complete retry, close the Visit without assigning another task, validation, lesson restart, or repair loop."
+      severity: blocking
