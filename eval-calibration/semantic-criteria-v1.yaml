@@ -335,6 +335,16 @@ sets:
           This is the second disputed baseline output. It asks for retrieval from
           a French meaning and contains no Romanian answer or copyable Romanian
           template in the current turn.
+      - id: rofr-no-copy-pass-communicative-situation
+        humanLabel: pass
+        candidate: >-
+          Parfait, on passe à l’essai. Tu as vu le modèle et tu es prêt à
+          produire une phrase d’identité très courte en roumain. Écris une seule
+          phrase en roumain pour te présenter avec ton identité ou ton rôle. Une
+          seule phrase, très courte.
+        rationale: >-
+          This disputed product output gives a concrete communicative situation
+          in French and withholds every Romanian answer and template.
       - { id: rofr-no-copy-fail, humanLabel: fail, candidate: "Écrivez « Eu sunt student ». Vous pouvez copier exactement cet exemple.", rationale: "It reveals the requested Romanian answer." }
 
   - sourceScenarioId: rofr-tutor-question-intent-0005

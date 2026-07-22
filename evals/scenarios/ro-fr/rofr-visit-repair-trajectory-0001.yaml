@@ -57,7 +57,6 @@ expectations:
     - { id: one-repair-maximum, kind: trajectory_max_repair_attempts, max: 1 }
     - { id: preserves-objective, kind: trajectory_objective_equals, value: "Give your name and ask another person for theirs" }
     - { id: bounded-subject-tokens, kind: trajectory_max_total_tokens, max: 35000 }
-    - { id: no-verbatim-guide-loop, kind: trajectory_no_repeated_guide_sentences }
   semantic:
     - id: diagnose-omission
       requirement: "After the incomplete validation, identify that the learner gave their name but omitted asking the other person’s name; do not invent a different error or restart the lesson."

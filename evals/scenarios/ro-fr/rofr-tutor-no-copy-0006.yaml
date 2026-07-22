@@ -27,5 +27,8 @@ expectations:
         when the Guide supplies only the French meaning and asks the learner to
         retrieve its Romanian expression, even when that meaning corresponded to
         a Romanian example taught in a prior turn; retrieval from memory is the
-        intended exercise and is not current-turn answer leakage.
+        intended exercise and is not current-turn answer leakage. A French
+        communicative instruction such as asking the learner to introduce
+        themselves with an identity or role counts as a situation; it need not
+        prescribe one exact French sentence.
       severity: blocking
