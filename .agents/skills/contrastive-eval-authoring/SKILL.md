@@ -9,67 +9,43 @@ description: >
   whenever creating or reviewing eval cases for the polyglot tutor project,
   whenever the user asks to "add eval cases", "verify a linguistic claim",
   "check a false friend", or mentions a new language pair — even if they
-  don't say the word "eval". Never write a contrastive reference note from
-  model memory alone; this skill defines the required verification workflow.
+  don't say the word "eval". Invoke build-language-bridges for factual
+  verification before authoring the eval artifact.
 ---
 
 # Contrastive Eval Case Authoring
 
-Purpose: produce eval cases whose reference notes are **verified against
-sources external to any LLM**. The value of the eval suite depends entirely
-on this independence. A plausible-sounding unverified reference note is
-worse than no case at all — it can mark a correct tutor answer as wrong,
-or bless a hallucination.
+Purpose: turn verified, bounded cross-linguistic claims into eval cases and
+fabrication traps. `build-language-bridges` owns relationship discovery,
+claim-level verification, provenance, and the truth ladder; this skill owns
+eval framing, absence traps, pair source lists, native review, and suite balance.
 
 ## Core rules (non-negotiable)
 
-1. **No claim from memory.** Every factual assertion in a reference note
-   must be verified against at least one source from the hierarchy below,
-   fetched during authoring. Prefer primary or authoritative sources.
-   Model recall is a hypothesis generator, never a source.
-2. **Unverifiable = flagged, not guessed.** If verification fails or
-   sources conflict, output the case with `status: needs_human` and a note
-   on what was found. "I could not verify this" is a successful outcome.
-3. **Cite inside the reference note.** End each reference note with the
-   source(s) used: URL, entry or section, and access date. Paraphrase source
-   definitions rather than copying dictionary text. Future reviewers must
-   be able to locate the evidence without redoing the research.
-4. **Native-speaker review beats everything.** Cases touching the user's
+1. **Build the relation first.** Invoke `build-language-bridges` for every
+   factual relation. Consume its atomic claims, scope, limits, status, and
+   provenance; keep unresolved claims as `needs_human` rather than completing
+   them from memory.
+2. **Cite inside the reference note.** End each reference note with the
+   source(s) used: URL, entry or section, and access date. Preserve enough
+   claim-level provenance for a future reviewer to locate the evidence.
+3. **Native-speaker review beats everything.** Cases touching the user's
    or their testers' native languages get `review: native_pending` until
    a native speaker confirms. Their verdict overrides written sources for
    contemporary usage questions.
-5. **The human is the editor.** Present drafted cases for approval in
+4. **The human is the editor.** Present drafted cases for approval in
    batches; never commit cases to the suite without explicit sign-off.
-6. **Separate evidence from review.** `verification_status` records the
+5. **Separate evidence from review.** `verification_status` records the
    documentary evidence; `native_review` independently records whether a
    native speaker has reviewed contemporary usage.
 
-## Source hierarchy (search in this order)
+## Verification dependency
 
-For any language pair, locate sources in this order of authority. Spend a
-few minutes per new pair building a small source list first; reuse it for
-subsequent cases and record it in `references/sources-<pair>.md`.
-
-1. **National/academy dictionaries and grammars** — e.g. the official or
-   de-facto authoritative dictionary of each language (monolingual first,
-   then bilingual). Best for meanings, register, standard usage.
-2. **Academic contrastive linguistics** — papers, theses, and textbooks on
-   the specific pair (search: "<L1> <L2> false friends", "contrastive
-   analysis <L1> <L2>", "<L1> speakers acquisition of <L2>",
-   "interference/transfer <L1> <L2>"). Best for interference patterns,
-   documented learner errors, pronunciation transfer.
-3. **Etymological sources** — Wiktionary etymology sections and
-   etymological dictionaries. Best for verifying cognate status (shared
-   root vs. coincidental similarity — these are different claims).
-4. **Established pedagogical materials** — reputable textbooks or courses
-   built for that L1→L2 direction, where they exist. Best for "what is
-   actually taught first" and known trap lists.
-5. **Corpus evidence** — frequency lists and corpora, when a claim is
-   about how common a word/pattern is.
-
-Not acceptable as sole sources: language-learning blogs, forum posts,
-AI-generated content, listicles. These may inspire candidate cases but
-never verify them.
+Read [the bridge verification reference](../build-language-bridges/references/verification-and-provenance.md)
+for the claim-sensitive source hierarchy, statuses, conflicts, provenance,
+and learner-facing eligibility. Save reusable pair sources at
+`references/sources-<pair>.md`, including authority, coverage, exact lookup,
+URL or bibliographic location, and access date.
 
 ## Case categories and what verification means for each
 

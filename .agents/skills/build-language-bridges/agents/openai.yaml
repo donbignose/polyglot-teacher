@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Language Bridges"
+  short_description: "Build verified, useful inter-language bridges"
+  default_prompt: "Use $build-language-bridges to discover, verify, and rank Candidate Bridges for this capability and learner repertoire."

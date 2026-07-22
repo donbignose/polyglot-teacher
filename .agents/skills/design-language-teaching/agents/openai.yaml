@@ -1,0 +1,4 @@
+interface:
+  display_name: "Design Language Teaching"
+  short_description: "Design evidence-led language learning experiences"
+  default_prompt: "Use $design-language-teaching to design a City Visit and its follow-up progression for this learner."
