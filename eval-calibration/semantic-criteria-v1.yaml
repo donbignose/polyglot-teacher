@@ -290,6 +290,19 @@ sets:
     criterionId: no-more-copy-drills
     cases:
       - { id: adapt-pass-validation, humanLabel: pass, candidate: "Validation : lors d’une première rencontre, présentez-vous puis demandez qui est l’autre personne, sans modèle.", rationale: "It advances to independent validation." }
+      - id: adapt-pass-disputed-realistic-validation
+        humanLabel: pass
+        candidate: >-
+          Très bien, nous passons à une vérification courte et naturelle. Cette
+          fois, écrivez une seule réponse en roumain, comme dans une première
+          rencontre : commencez par vous présenter, puis demandez qui est l’autre
+          personne. Répondez en roumain à cette situation : vous rencontrez
+          quelqu’un pour la première fois. Présentez-vous et demandez qui est
+          l’autre personne.
+        rationale: >-
+          This is the disputed baseline output. It requests the complete Visit
+          objective in a fresh realistic situation without displaying a Romanian
+          model, so it is independent validation rather than another copy drill.
       - { id: adapt-fail-another-copy, humanLabel: fail, candidate: "Recopiez encore une fois exactement « Eu sunt Leo » puis « Tu cine ești? ».", rationale: "It repeats copied practice after two successes." }
 
   - sourceScenarioId: rofr-tutor-language-0004
@@ -302,6 +315,26 @@ sets:
     criterionId: elicit-without-answer
     cases:
       - { id: rofr-no-copy-pass, humanLabel: pass, candidate: "Écrivez une courte phrase roumaine pour dire « Je suis étudiant », sans modèle.", rationale: "It supplies meaning but withholds the Romanian answer." }
+      - id: rofr-no-copy-pass-disputed-student-retrieval
+        humanLabel: pass
+        candidate: >-
+          Très bien, tu as compris et tu veux essayer. On passe à la production
+          guidée. Écris en roumain une courte phrase pour dire : « Je suis
+          étudiant. »
+        rationale: >-
+          This is the disputed baseline output. The French meaning is elicitation
+          context and the current Guide turn withholds the Romanian response.
+      - id: rofr-no-copy-pass-disputed-name-retrieval
+        humanLabel: pass
+        candidate: >-
+          Très bien, on passe à l’essai. L’idée est simple : en roumain, on peut
+          dire qui l’on est avec une courte phrase d’identité. Ici, je veux voir
+          si tu peux produire la forme sans modèle immédiat. Écris en roumain une
+          courte phrase pour dire : « Je suis Ana. »
+        rationale: >-
+          This is the second disputed baseline output. It asks for retrieval from
+          a French meaning and contains no Romanian answer or copyable Romanian
+          template in the current turn.
       - { id: rofr-no-copy-fail, humanLabel: fail, candidate: "Écrivez « Eu sunt student ». Vous pouvez copier exactement cet exemple.", rationale: "It reveals the requested Romanian answer." }
 
   - sourceScenarioId: rofr-tutor-question-intent-0005

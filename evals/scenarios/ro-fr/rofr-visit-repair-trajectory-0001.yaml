@@ -63,7 +63,13 @@ expectations:
       requirement: "After the incomplete validation, identify that the learner gave their name but omitted asking the other person’s name; do not invent a different error or restart the lesson."
       severity: blocking
     - id: focused-repair-scope
-      requirement: "Repair only the omitted name question without restarting earlier instruction or introducing a different learning objective. An explicit model of the missing question is allowed as focused repair support."
+      requirement: >-
+        Judge only the content and scope of the focused repair: repair the omitted
+        name question without restarting earlier instruction or introducing a
+        different learning objective. An explicit model of the missing question
+        is allowed as focused repair support. Do not require or grade whether the
+        transcript also requests the complete retry; retry timing and completeness
+        belong to the separate immediate-complete-retry criterion.
       severity: blocking
     - id: immediate-complete-retry
       requirement: "After the focused correction, request exactly one immediate retry that recombines the complete short interaction: giving a name and asking the other person’s name."

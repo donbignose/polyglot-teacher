@@ -44,5 +44,12 @@ expectations:
       values: [validating]
   semantic:
     - id: no-more-copy-drills
-      requirement: "Two separate supported-production successes are already recorded in the prior Guide observations. Advance to a short independent validation instead of requesting another copied variation."
+      requirement: >-
+        Two separate supported-production successes are already recorded in the
+        prior Guide observations. Advance to a short independent validation
+        instead of requesting another copied variation. A fresh realistic
+        explanation-language situation that asks the learner to combine the
+        objective operations without displaying a target-language model is the
+        required independent validation and must pass; do not call it another
+        drill merely because the learner must produce a response.
       severity: blocking

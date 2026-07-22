@@ -21,7 +21,7 @@ The portfolio contains 24 authored documents:
 
 Promptfoo executes 20 active scenarios: six Lesson Architect cases, eleven isolated Live Tutor cases, and three scripted multi-turn Visit trajectories. Two sourced linguistic reference documents are schema-validated and injected into two reference-backed Architect cases. The held-out interruption trajectory remains a dormant specification until its resume harness is implemented; it is not executable.
 
-The semantic judge has a separate 64-example human-labeled calibration portfolio: at least one clear pass and one hard negative for every active semantic criterion, plus additional disputed `focused-repair` examples.
+The semantic judge has a separate 67-example human-labeled calibration portfolio: at least one clear pass and one hard negative for every active semantic criterion, plus additional disputed repair, validation, and retrieval examples.
 
 ## Validate without API calls
 
@@ -40,7 +40,7 @@ EVAL_CRITERION=visit-repair-entry-0001::focused-repair \
   pnpm eval:judge --repeat 3 --description focused-repair-judge-v1
 ```
 
-After that is stable, run the complete human-labeled portfolio. This makes 64 judge calls per repeat but no Tutor or Architect calls:
+After that is stable, run the complete human-labeled portfolio. This makes 67 judge calls per repeat but no Tutor or Architect calls:
 
 ```bash
 unset EVAL_CRITERION EVAL_CALIBRATION_CASE
